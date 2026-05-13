@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Javiera, con Amor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        
+        /* CAMBIOS VISUALES ÚNICAMENTE */
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            background-color: #fdfdfb; /* Crema muy suave */
+            color: #3e4a3f; /* Verde pino oscuro para texto */
+            -webkit-tap-highlight-color: transparent; 
+        }
+        
+        .card { 
+            background: white; 
+            border-radius: 24px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02); 
+            border: 1px solid #eef2ee; 
+        }
+
+        .btn-green { 
+            background-color: #7d9d85; /* Verde Salvia Pastel */
+            color: white; 
+            border-radius: 16px; 
+            font-weight: bold; 
+            transition: all 0.2s; 
+        }
+        
+        .btn-green:active { transform: scale(0.96); opacity: 0.9; }
+
+        /* Calendario Semanal (Pestaña Org) */
+        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .week-day { border-radius: 12px; padding: 8px 4px; text-align: center; background: white; border: 1px solid #eef2ee; font-size: 10px; }
+        .week-day.has-exam { background: #e8f0e9; border-color: #7d9d85; color: #4a6352; font-weight: bold; }
+        .week-day.is-today { border: 2px solid #7d9d85; color: #7d9d85; }
+
+        /* Calendario Mensual (Home) - Ajustado tamaño */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .calendar-day { aspect-ratio: 1.1; display: flex; align-items: center; justify-content: center; font-size: 11px; border-radius: 8px; background: #f8faf8; }
+        .event-box { background: #7d9d85 !important; color: white !important; font-weight: bold; }
+        .today-box { border: 2.5px solid #7d9d85; color: #7d9d85; font-weight: bold; }
+
+        /* Pug Lenga */
+        .pug-head { width: 35px; height: 35px; background: #1a1a1a; border-radius: 50%; position: relative; border: 2px solid #fff; }
+        .pug-ear { position: absolute; width: 12px; height: 12px; background: #000; top: -2px; border-radius: 3px; }
+
+        .page { display: none; padding-bottom: 60px; min-height: 100vh; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        input, select, textarea { outline: none; border: 1px solid #eef2ee; background-color: #fcfdfc; }
+    </style>
+</head>
+<body>
+
+    <!-- 🏠 PESTAÑA PRINCIPAL -->
+    <section id="page-home" class="page active px-6 pt-8">
+        <div class="text-center mb-6">
+            <div class="flex justify-center mb-3">
+                <div class="pug-head">
+                    <div class="pug-ear" style="left:-4px;transform:rotate(-20deg)"></div>
+                    <div class="pug-ear" style="right:-4px;transform:rotate(20deg)"></div>
+                </div>
+            </div>
+            <h1 class="text-xl font-bold text-slate-800">Para Javiera, con Amor 🌿</h1>
+            <p id="time-counter" class="text-[10px] text-emerald-800 font-bold uppercase mt-1 tracking-widest"></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mb-6">
+            <button onclick="showPage('org')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🌿 ORGANIZACION</button>
+            <button onclick="showPage('study')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🎓 ESTUDIO</button>
+            <button onclick="showPage('recipes')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">👩‍🍳 COCINA</button>
+            <button onclick="showPage('citas')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">✨ CITAS</button>
+            <button onclick="showPage('travel')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">✈️ VIAJES</button>
+            <button onclick="showPage('goals')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🎯 METAS</button>
+            <button onclick="showPage('money')" class="card col-span-3 p-4 flex justify-center items-center gap-2 bg-slate-800 text-white text-[10px] font-bold uppercase tracking-widest">💰 FINANZAS PERSONALES</button>
+        </div>
+
+        <div id="pinned-goal-home" class="card p-4 mb-6 border-l-4 border-amber-400 hidden">
+            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-[8px]">Meta Prioritaria 🎯</p>
+            <p id="pinned-goal-text" class="text-xs font-bold mt-1"></p>
+        </div>
+
+        <div class="card p-5 mb-8 bg-emerald-50/20">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest italic">💊 Mis Medicamentos</h3>
+                <button onclick="openModal('modal-med')" class="text-emerald-600 font-bold text-xs">+ Añadir</button>
+            </div>
+            <div id="med-list-home" class="space-y-3"></div>
+        </div>
+
+        <div class="card p-5 max-w-[320px] mx-auto border-t-2 border-emerald-100">
+            <h3 class="text-[9px] font-bold text-slate-400 uppercase mb-4 text-center tracking-widest" id="cal-month-title"></h3>
+            <div id="home-calendar" class="calendar-grid"></div>
+        </div>
+    </section>
+
+    <!-- 🌿 1. ORGANIZACIÓN -->
+    <section id="page-org" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver al Inicio</button>
+        <h2 class="text-xl font-bold mb-4">Organización</h2>
+        <div class="mb-6">
+            <h3 class="text-[9px] font-bold text-slate-400 uppercase mb-3 tracking-widest italic">📅 Vista Semanal (Evaluaciones)</h3>
+            <div id="week-calendar" class="week-grid"></div>
+        </div>
+        <div class="card p-4 space-y-3 mb-6">
+            <input id="task-name" type="text" placeholder="¿Qué anotamos hoy?" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none">
+            <input id="task-date" type="date" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none">
+            <button onclick="addTask()" class="w-full btn-green py-3">Añadir Tarea</button>
+        </div>
+        <div id="org-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 🎓 2. ESTUDIO -->
+    <section id="page-study" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <div class="card p-8 mb-6 text-center">
+            <div id="timer-clock" class="text-5xl font-black text-slate-800 mb-6 tracking-tighter">25:00</div>
+            <div class="flex gap-2 justify-center mb-6">
+                <button onclick="toggleTimer()" id="timer-btn" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold">INICIAR</button>
+                <button onclick="resetTimer()" class="bg-slate-100 text-slate-500 px-6 py-4 rounded-2xl font-bold">Reset</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="setTimer(25)" class="bg-emerald-50 text-emerald-800 p-2 rounded-lg text-[9px] font-bold uppercase">25' Estudio</button>
+                <button onclick="setTimer(5)" class="bg-blue-50 text-blue-800 p-2 rounded-lg text-[9px] font-bold uppercase">5' Relax</button>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <input id="custom-min" type="number" placeholder="Personalizado" class="w-full p-2 bg-slate-50 rounded-lg text-xs">
+                <button onclick="setTimer(document.getElementById('custom-min').value)" class="bg-slate-800 text-white px-4 rounded-lg text-xs font-bold">Ir</button>
+            </div>
+        </div>
+        <div class="card p-4 space-y-3">
+            <h3 class="text-[10px] font-bold text-slate-400 uppercase">📅 Registro Evaluaciones</h3>
+            <input id="ex-name" type="text" placeholder="Ramo / Examen" class="w-full border-b p-2 text-sm">
+            <input id="ex-date" type="date" class="w-full border-b p-2 text-sm">
+            <button onclick="addExam()" class="text-xs font-bold text-indigo-600 uppercase">+ Registrar</button>
+        </div>
+        <div id="exam-list" class="mt-4 space-y-2"></div>
+    </section>
+
+    <!-- 👩‍🍳 3. RECETAS -->
+    <section id="page-recipes" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <h2 class="text-xl font-bold mb-4">Cocina 👩‍🍳</h2>
+        <div class="card p-4 space-y-3 mb-6">
+            <input id="rec-name" type="text" placeholder="Nombre" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <textarea id="rec-ing" placeholder="Ingredientes (ml/gr)" class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
+            <textarea id="rec-inst" placeholder="Pasos" class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
+            <input id="rec-time" type="text" placeholder="Tiempo" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <button onclick="addRecipe()" class="w-full btn-green py-3">Guardar</button>
+        </div>
+        <div id="recipe-grid" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ✨ 4. CITAS -->
+    <section id="page-citas" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <h2 class="text-xl font-bold mb-4">✨ Ideas Citas</h2>
+        <div class="card p-4 space-y-3 mb-6">
+            <input id="cite-title" type="text" placeholder="Plan" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <input id="cite-place" type="text" placeholder="Lugar" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <input id="cite-date" type="date" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <button onclick="addCite()" class="w-full btn-green py-3">Guardar Idea</button>
+        </div>
+        <div id="cite-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ✈️ 5. VIAJES -->
+    <section id="page-travel" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <h2 class="text-xl font-bold mb-4">✈️ Viajes</h2>
+        <div class="card p-5 mb-6 space-y-4">
+            <input id="trip-dest" type="text" placeholder="¿A dónde?" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <div id="trip-budget-input-list" class="space-y-2">
+                <div class="flex gap-2">
+                    <input type="text" placeholder="Cat. (Vuelo, etc)" class="trip-cat-input w-1/2 p-2 text-xs rounded-lg border">
+                    <input type="number" placeholder="Monto $" class="trip-val-input w-1/2 p-2 text-xs rounded-lg border">
+                </div>
+            </div>
+            <button onclick="addBudgetRow()" class="text-[10px] font-bold text-indigo-500 uppercase">+ Añadir Gasto</button>
+            <textarea id="trip-it" placeholder="Itinerario..." class="w-full p-3 bg-slate-50 rounded-xl text-xs h-24"></textarea>
+            <button onclick="addTrip()" class="w-full btn-green py-4">Guardar Viaje</button>
+        </div>
+        <div id="trip-list" class="space-y-4"></div>
+    </section>
+
+    <!-- 🎯 6. METAS -->
+    <section id="page-goals" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <h2 class="text-xl font-bold mb-4 italic">🎯 Metas</h2>
+        <div class="card p-4 space-y-3 mb-6">
+            <input id="goal-name" type="text" placeholder="Título" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <textarea id="goal-actions" placeholder="Acciones diarias..." class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
+            <button onclick="addGoal()" class="w-full btn-green py-3">Crear Meta</button>
+        </div>
+        <div id="goals-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 💰 7. FINANZAS -->
+    <section id="page-money" class="page px-6 pt-6">
+        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="card p-4 bg-emerald-50 text-center"><p class="text-[9px] font-bold text-emerald-600 tracking-widest uppercase">Mes In</p><p id="fin-in" class="text-lg font-black">$0</p></div>
+            <div class="card p-4 bg-rose-50 text-center"><p class="text-[9px] font-bold text-rose-600 tracking-widest uppercase">Mes Out</p><p id="fin-out" class="text-lg font-black">$0</p></div>
+        </div>
+        <div class="card p-5 space-y-3 mb-6">
+            <select id="fin-type" onchange="toggleFinCat()" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none"><option value="out">Gasto</option><option value="in">Ingreso</option></select>
+            <input id="fin-desc" type="text" placeholder="Descripción" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <input id="fin-val" type="number" placeholder="Monto $" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
+            <div id="fin-cat-wrapper">
+                <select id="fin-cat" class="w-full p-3 bg-slate-50 rounded-xl text-sm mb-2"></select>
+                <div class="flex gap-2"><input id="fin-new-cat" type="text" placeholder="Nueva Cat" class="flex-1 p-2 bg-white rounded-lg border text-xs"><button onclick="addFinCat()" class="bg-slate-800 text-white px-3 rounded-lg text-[9px] font-bold uppercase tracking-widest">OK</button></div>
+            </div>
+            <button onclick="addFinEntry()" class="w-full btn-green py-3">Registrar</button>
+        </div>
+        <div class="h-[200px] mb-6"><canvas id="finChart"></canvas></div>
+        <div id="fin-list" class="space-y-2"></div>
+    </section>
+
+    <!-- MODAL MEDS -->
+    <div id="modal-med" class="fixed inset-0 bg-black/60 hidden z-[100] p-6 items-center justify-center backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-3 text-center">
+            <h2 class="font-bold">Nueva Medicina</h2>
+            <input id="med-name" type="text" placeholder="Nombre" class="w-full border p-4 rounded-2xl">
+            <input id="med-time" type="time" class="w-full border p-4 rounded-2xl">
+            <button onclick="saveMed()" class="w-full btn-green py-4 font-bold uppercase tracking-widest text-[10px]">Guardar</button>
+            <button onclick="closeModal()" class="w-full text-slate-400 text-xs">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // MANTENEMOS LÓGICA DE LA V12 COMPLETA
+        let db = JSON.parse(localStorage.getItem('javi_super_v12')) || {
+            meds: [], tasks: [], exams: [], recipes: [], cites: [], fin: [], cats: ["Medicina", "Comida", "Varios"], trips: [], goals: []
+        };
+        const startRel = new Date('2020-10-02T00:00:00');
+        let finChart;
+
+        function save() { localStorage.setItem('javi_super_v12', JSON.stringify(db)); render(); }
+        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); window.scrollTo(0,0); render(); }
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal() { document.querySelectorAll('.fixed').forEach(m => m.style.display = 'none'); }
+
+        // VIAJES
+        function addBudgetRow() {
+            const cont = document.getElementById('trip-budget-input-list');
+            const div = document.createElement('div');
+            div.className = "flex gap-2";
+            div.innerHTML = `<input type="text" placeholder="Cat." class="trip-cat-input w-1/2 p-2 text-xs rounded-lg border">
+                             <input type="number" placeholder="$" class="trip-val-input w-1/2 p-2 text-xs rounded-lg border">`;
+            cont.appendChild(div);
+        }
+        function addTrip() {
+            const de = document.getElementById('trip-dest').value, it = document.getElementById('trip-it').value;
+            const cats = Array.from(document.querySelectorAll('.trip-cat-input')).map(i => i.value);
+            const vals = Array.from(document.querySelectorAll('.trip-val-input')).map(i => parseFloat(i.value) || 0);
+            const budget = cats.map((c, i) => ({cat: c, val: vals[i]}));
+            if(de) { db.trips.push({dest:de, budget, it, id: Date.now()}); save(); }
+        }
+
+        // TIMER
+        let tInt; let tSec = 1500; let isRun = false;
+        function setTimer(m) { if(!m) return; clearInterval(tInt); tSec = m * 60; isRun = false; renderTime(); document.getElementById('timer-btn').innerText="INICIAR"; }
+        function toggleTimer() { 
+            if(isRun){ clearInterval(tInt); document.getElementById('timer-btn').innerText="INICIAR"; } 
+            else { tInt = setInterval(()=>{tSec--; renderTime(); if(tSec<=0){ clearInterval(tInt); alert("¡Pausa!"); } },1000); document.getElementById('timer-btn').innerText="PAUSA"; } 
+            isRun=!isRun; 
+        }
+        function renderTime() { let m=Math.floor(tSec/60), s=tSec%60; document.getElementById('timer-clock').innerText=`${m}:${s < 10 ? '0' : ''}${s}`; }
+        function resetTimer() { clearInterval(tInt); tSec = 1500; isRun = false; renderTime(); document.getElementById('timer-btn').innerText="INICIAR"; }
+
+        // GENERALES
+        function addTask() { const n = document.getElementById('task-name').value, d = document.getElementById('task-date').value; if(n && d) { db.tasks.push({name:n, date:d, id:Date.now()}); save(); } }
+        function addExam() { const n = document.getElementById('ex-name').value, d = document.getElementById('ex-date').value; if(n && d) { db.exams.push({name:n, date:d, id:Date.now()}); save(); } }
+        function saveMed() { const n = document.getElementById('med-name').value, t = document.getElementById('med-time').value; if(n && t){ db.meds.push({name:n, time:t, taken:false, id:Date.now()}); save(); closeModal(); } }
+        function addRecipe() { const n = document.getElementById('rec-name').value, ing = document.getElementById('rec-ing').value, ins = document.getElementById('rec-inst').value, t = document.getElementById('rec-time').value; if(n){ db.recipes.push({name:n, ing, ins, time:t, id:Date.now()}); save(); } }
+        function addCite() { const t = document.getElementById('cite-title').value, d = document.getElementById('cite-date').value, p = document.getElementById('cite-place').value; if(t && d){ db.cites.push({title:t, date:d, place:p, id:Date.now()}); save(); } }
+        function addGoal() { const n = document.getElementById('goal-name').value, ac = document.getElementById('goal-actions').value; if(n){ db.goals.push({name:n, actions:ac, pinned:false, id:Date.now()}); save(); } }
+
+        // FINANZAS
+        function toggleFinCat() { document.getElementById('fin-cat-wrapper').style.display = document.getElementById('fin-type').value === 'out' ? 'block' : 'none'; }
+        function addFinCat() { const n = document.getElementById('fin-new-cat').value; if(n){ db.cats.push(n); save(); } }
+        function addFinEntry() {
+            const type = document.getElementById('fin-type').value, desc = document.getElementById('fin-desc').value, val = parseFloat(document.getElementById('fin-val').value), cat = document.getElementById('fin-cat').value;
+            if(desc && val) { db.fin.push({type, desc, val, cat, id:Date.now()}); save(); }
+        }
+        function deleteIt(cat, id) { if(confirm("¿Borrar?")) { db[cat] = db[cat].filter(x => x.id !== id); save(); } }
+        function toggleMed(id) { const m = db.meds.find(x=>x.id===id); m.taken = !m.taken; save(); }
+
+        // RENDER
+        function render() {
+            const now = new Date();
+            const events = [...db.tasks, ...db.exams, ...db.cites].map(e => e.date);
+            const diff = new Date() - startRel;
+            document.getElementById('time-counter').innerText = `${Math.floor(diff/86400000)} DÍAS Y ${Math.floor((diff/3600000)%24)} HORAS JUNTOS`;
+
+            const cal = document.getElementById('home-calendar');
+            document.getElementById('cal-month-title').innerText = now.toLocaleString('es-ES', {month:'long'}).toUpperCase() + ' ' + now.getFullYear();
+            const first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+            const last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+            cal.innerHTML = '';
+            for(let i=0; i<first; i++) cal.innerHTML += '<div></div>';
+            for(let d=1; d<=last; d++){
+                const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                cal.innerHTML += `<div class="calendar-day ${events.includes(ds)?'event-box':''} ${d===now.getDate()?'today-box':''}">${d}</div>`;
+            }
+
+            const weekCal = document.getElementById('week-calendar');
+            if(weekCal) {
+                weekCal.innerHTML = '';
+                const examsD = db.exams.map(e=>e.date);
+                for(let i=0; i<7; i++){
+                    const dw = new Date(); dw.setDate(now.getDate()+i);
+                    const ds = dw.toISOString().split('T')[0];
+                    weekCal.innerHTML += `<div class="week-day ${examsD.includes(ds)?'has-exam':''} ${i===0?'is-today':''}">${dw.toLocaleString('es-ES',{weekday:'short'}).toUpperCase()}<br>${dw.getDate()}</div>`;
+                }
+            }
+
+            document.getElementById('med-list-home').innerHTML = db.meds.map(m => `<div class="flex justify-between items-center bg-white p-3 rounded-2xl shadow-sm text-[11px]"><span class="${m.taken?'line-through opacity-40':'font-bold'}">🕒 ${m.time} - ${m.name}</span><button onclick="toggleMed(${m.id})" class="text-emerald-600 font-bold">${m.taken?'✓':'Tomar'}</button></div>`).join('');
+            document.getElementById('org-list').innerHTML = db.tasks.map(t => `<div class="card p-3 flex justify-between text-xs"><span><b>${t.name}</b> (${t.date})</span><button onclick="deleteIt('tasks',${t.id})" class="text-red-200">✕</button></div>`).join('');
+            document.getElementById('exam-list').innerHTML = db.exams.map(e => `<div class="p-2 border-b text-[10px] flex justify-between"><span>${e.name} - ${e.date}</span><button onclick="deleteIt('exams',${e.id})" class="text-red-200">✕</button></div>`).join('');
+            
+            const finIn = db.fin.filter(f=>f.type==='in').reduce((s,x)=>s+x.val,0);
+            const finOut = db.fin.filter(f=>f.type==='out').reduce((s,x)=>s+x.val,0);
+            document.getElementById('fin-in').innerText = `$${finIn.toLocaleString()}`;
+            document.getElementById('fin-out').innerText = `$${finOut.toLocaleString()}`;
+            document.getElementById('fin-cat').innerHTML = db.cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+
+            if(document.getElementById('finChart')){
+                if(finChart) finChart.destroy();
+                const outMoves = db.fin.filter(f=>f.type==='out');
+                const uCats = [...new Set(outMoves.map(f=>f.cat))];
+                finChart = new Chart(document.getElementById('finChart'), {
+                    type: 'doughnut',
+                    data: { labels: uCats, datasets: [{ data: uCats.map(c=>outMoves.filter(x=>x.cat===c).reduce((s,x)=>s+x.val,0)), backgroundColor: ['#7d9d85', '#a3bba3', '#ced8ce', '#334155'] }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
+                });
+            }
+
+            document.getElementById('trip-list').innerHTML = db.trips.map(t => `<div class="card p-4 bg-slate-900 text-white space-y-2 text-[10px]"><b>📍 ${t.dest}</b><br>Total: $${t.budget.reduce((s,b)=>s+b.val,0).toLocaleString()} <button onclick="deleteIt('trips',${t.id})">✕</button></div>`).join('');
+            document.getElementById('recipe-grid').innerHTML = db.recipes.map(r => `<div class="card p-3 text-[10px] bg-white border-b-2 border-green-100"><b>${r.name}</b><br>${r.time} <button onclick="deleteIt('recipes',${r.id})">✕</button></div>`).join('');
+            document.getElementById('cite-list').innerHTML = db.cites.map(c => `<div class="card p-3 flex justify-between text-xs"><span>✨ ${c.title} (${c.date})</span> <button onclick="deleteIt('cites',${c.id})">✕</button></div>`).join('');
+            document.getElementById('goals-list').innerHTML = db.goals.map(g => `<div class="card p-3 flex justify-between text-xs"><span>🎯 ${g.name}</span> <div class="flex gap-2"><button onclick="db.goals.forEach(x=>x.pinned=x.id===${g.id});save()">${g.pinned?'📌':'📍'}</button><button onclick="deleteIt('goals',${g.id})">✕</button></div></div>`).join('');
+            
+            const pinned = db.goals.find(g=>g.pinned);
+            if(pinned){ document.getElementById('pinned-goal-home').classList.remove('hidden'); document.getElementById('pinned-goal-text').innerText = pinned.name; } else { document.getElementById('pinned-goal-home').classList.add('hidden'); }
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
