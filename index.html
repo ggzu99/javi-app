@@ -1,358 +1,1606 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Para Javiera, con Amor</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-        
-        /* CAMBIOS VISUALES ÚNICAMENTE */
-        body { 
-            font-family: 'Quicksand', sans-serif; 
-            background-color: #fdfdfb; /* Crema muy suave */
-            color: #3e4a3f; /* Verde pino oscuro para texto */
-            -webkit-tap-highlight-color: transparent; 
-        }
-        
-        .card { 
-            background: white; 
-            border-radius: 24px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.02); 
-            border: 1px solid #eef2ee; 
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Para Javiera">
+<title>Para Javiera, con Amor 🌿</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --peach: #F2B896;
+  --peach-light: #FDE8D8;
+  --peach-pale: #FEF5EF;
+  --sand: #E8D5B7;
+  --sand-light: #FAF3E8;
+  --sage: #8BAF7C;
+  --sage-light: #C8DDB8;
+  --sage-pale: #EEF5E8;
+  --mint: #A8D5C2;
+  --mint-light: #D4EDE5;
+  --mint-pale: #EEF8F4;
+  --cream: #FFFDF8;
+  --warm-white: #FDF8F2;
+  --text-dark: #3D2B1F;
+  --text-mid: #6B4E3D;
+  --text-light: #9B7B6A;
+  --border: #E8D5C4;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 16px rgba(61,43,31,0.08);
+  --shadow-sm: 0 1px 6px rgba(61,43,31,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Nunito', sans-serif; background: var(--warm-white); color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+h1,h2,h3 { font-family: 'Playfair Display', serif; }
 
-        .btn-green { 
-            background-color: #7d9d85; /* Verde Salvia Pastel */
-            color: white; 
-            border-radius: 16px; 
-            font-weight: bold; 
-            transition: all 0.2s; 
-        }
-        
-        .btn-green:active { transform: scale(0.96); opacity: 0.9; }
+/* NAV */
+#nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--cream); border-top: 1.5px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 12px rgba(61,43,31,0.07); }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px 6px; border: none; background: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 9px; color: var(--text-light); transition: all 0.2s; gap: 3px; }
+.nav-btn .nav-icon { font-size: 20px; transition: transform 0.2s; }
+.nav-btn.active { color: var(--peach); }
+.nav-btn.active .nav-icon { transform: scale(1.15); }
+.nav-btn:hover { color: var(--sage); }
 
-        /* Calendario Semanal (Pestaña Org) */
-        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-        .week-day { border-radius: 12px; padding: 8px 4px; text-align: center; background: white; border: 1px solid #eef2ee; font-size: 10px; }
-        .week-day.has-exam { background: #e8f0e9; border-color: #7d9d85; color: #4a6352; font-weight: bold; }
-        .week-day.is-today { border: 2px solid #7d9d85; color: #7d9d85; }
+/* PAGES */
+.page { display: none; min-height: calc(100vh - 60px); padding: 0 0 80px; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Calendario Mensual (Home) - Ajustado tamaño */
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-        .calendar-day { aspect-ratio: 1.1; display: flex; align-items: center; justify-content: center; font-size: 11px; border-radius: 8px; background: #f8faf8; }
-        .event-box { background: #7d9d85 !important; color: white !important; font-weight: bold; }
-        .today-box { border: 2.5px solid #7d9d85; color: #7d9d85; font-weight: bold; }
+/* HEADER SECTION */
+.page-header { background: linear-gradient(135deg, var(--peach-light) 0%, var(--sand-light) 50%, var(--sage-pale) 100%); padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
 
-        /* Pug Lenga */
-        .pug-head { width: 35px; height: 35px; background: #1a1a1a; border-radius: 50%; position: relative; border: 2px solid #fff; }
-        .pug-ear { position: absolute; width: 12px; height: 12px; background: #000; top: -2px; border-radius: 3px; }
+/* CARDS */
+.card { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 16px; margin: 12px 16px; box-shadow: var(--shadow-sm); }
+.card-title { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--text-mid); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.card-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--peach); flex-shrink: 0; }
+.card-title .dot.sage { background: var(--sage); }
+.card-title .dot.mint { background: var(--mint); }
 
-        .page { display: none; padding-bottom: 60px; min-height: 100vh; }
-        .page.active { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 50px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+.btn-primary { background: var(--peach); color: white; }
+.btn-primary:hover { background: #E8A080; transform: translateY(-1px); }
+.btn-sage { background: var(--sage); color: white; }
+.btn-sage:hover { background: #7A9E6B; }
+.btn-outline { background: transparent; color: var(--text-mid); border: 1.5px solid var(--border); }
+.btn-outline:hover { background: var(--peach-pale); }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-danger { background: #E8756A; color: white; }
 
-        input, select, textarea { outline: none; border: 1px solid #eef2ee; background-color: #fcfdfc; }
-    </style>
+/* INPUTS */
+input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="url"], textarea, select {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+  font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--text-dark); background: var(--warm-white);
+  outline: none; transition: border-color 0.2s; appearance: none; -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--peach); background: white; }
+textarea { resize: vertical; min-height: 80px; }
+label { font-size: 12px; font-weight: 600; color: var(--text-light); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group { margin-bottom: 12px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+.badge-peach { background: var(--peach-light); color: var(--text-mid); }
+.badge-sage { background: var(--sage-pale); color: var(--sage); }
+.badge-mint { background: var(--mint-pale); color: #4A9080; }
+.badge-sand { background: var(--sand-light); color: var(--text-mid); }
+
+/* CHECKBOX */
+.check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.check-item:last-child { border-bottom: none; }
+.custom-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-top: 1px; }
+.custom-check.checked { background: var(--sage); border-color: var(--sage); }
+.custom-check.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+.check-label { font-size: 14px; color: var(--text-dark); line-height: 1.4; flex: 1; }
+.check-label.done { text-decoration: line-through; color: var(--text-light); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(61,43,31,0.4); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--cream); border-radius: 20px 20px 0 0; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 20px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; color: var(--text-dark); }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 32px 20px; color: var(--text-light); }
+.empty .empty-icon { font-size: 40px; margin-bottom: 8px; }
+.empty p { font-size: 14px; }
+
+/* LIST ITEMS */
+.list-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+.list-item:last-child { border-bottom: none; }
+.list-item-content { flex: 1; min-width: 0; }
+.list-item-title { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.list-item-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.delete-btn { background: none; border: none; cursor: pointer; color: #E8756A; font-size: 18px; padding: 4px; opacity: 0.6; }
+.delete-btn:hover { opacity: 1; }
+
+/* ==================== HOME PAGE ==================== */
+#home .hero { padding: 24px 20px 8px; text-align: center; position: relative; overflow: hidden; }
+#home .hero h1 { font-size: 26px; color: var(--text-dark); line-height: 1.2; }
+#home .hero h1 em { color: var(--peach); font-style: italic; }
+#home .hero .subtitle { font-size: 13px; color: var(--text-light); margin-top: 6px; font-weight: 500; }
+.pug-container { display: flex; justify-content: center; margin: 8px 0; }
+.counter-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.counter-chip { background: white; border: 1.5px solid var(--border); border-radius: 50px; padding: 6px 16px; font-size: 13px; font-weight: 700; color: var(--text-mid); box-shadow: var(--shadow-sm); }
+.counter-chip span { color: var(--peach); }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 12px; }
+.home-nav-btn { background: white; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); }
+.home-nav-btn:hover, .home-nav-btn:active { transform: translateY(-2px); box-shadow: var(--shadow); }
+.home-nav-btn .btn-icon { font-size: 24px; }
+.home-nav-btn .btn-label { font-size: 11px; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Mini calendar */
+.mini-cal { width: 100%; border-collapse: collapse; }
+.mini-cal th { font-size: 11px; color: var(--text-light); text-align: center; padding: 4px; font-weight: 700; text-transform: uppercase; }
+.mini-cal td { font-size: 12px; text-align: center; padding: 4px 2px; cursor: pointer; border-radius: 50%; width: 32px; height: 32px; }
+.mini-cal td.today { background: var(--peach); color: white; border-radius: 50%; font-weight: 700; }
+.mini-cal td.has-event { position: relative; font-weight: 700; color: var(--sage); }
+.mini-cal td.has-event::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--sage); }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-nav button { background: none; border: none; cursor: pointer; color: var(--text-mid); font-size: 18px; padding: 4px 8px; border-radius: 8px; }
+.cal-nav button:hover { background: var(--peach-light); }
+.cal-nav h3 { font-size: 14px; color: var(--text-dark); }
+
+/* Medications */
+.med-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--warm-white); border-radius: var(--radius-sm); margin-bottom: 8px; border: 1.5px solid var(--border); }
+.med-icon { font-size: 20px; }
+.med-info { flex: 1; }
+.med-name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.med-schedule { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.med-checks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.med-dose-btn { padding: 3px 10px; border-radius: 50px; border: 1.5px solid var(--border); background: white; font-size: 11px; font-weight: 600; cursor: pointer; color: var(--text-light); transition: all 0.2s; }
+.med-dose-btn.taken { background: var(--sage-pale); border-color: var(--sage); color: var(--sage); }
+
+/* ==================== STUDY PAGE ==================== */
+.pomodoro-display { text-align: center; padding: 20px; }
+.timer-circle { width: 180px; height: 180px; border-radius: 50%; border: 6px solid var(--peach-light); margin: 0 auto 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; box-shadow: 0 0 0 12px var(--peach-pale); position: relative; overflow: hidden; }
+.timer-time { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 600; color: var(--text-dark); }
+.timer-mode { font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.timer-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.pug-study { text-align: center; margin: 8px 0; }
+
+/* ==================== RECIPES PAGE ==================== */
+.recipe-card { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); margin: 10px 16px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.recipe-header { padding: 14px 16px; background: var(--sand-light); display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.recipe-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--text-dark); }
+.recipe-body { padding: 14px 16px; display: none; }
+.recipe-body.open { display: block; }
+
+/* ==================== DATES PAGE ==================== */
+.date-card { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 14px 16px; margin: 10px 16px; box-shadow: var(--shadow-sm); }
+.date-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--text-dark); margin-bottom: 6px; }
+.date-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.date-desc { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+
+/* ==================== TRIPS PAGE ==================== */
+#map { height: 220px; border-radius: var(--radius-sm); overflow: hidden; z-index: 1; }
+.cost-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.cost-row:last-child { border-bottom: none; }
+.cost-label { color: var(--text-mid); display: flex; align-items: center; gap: 6px; }
+.cost-total { font-weight: 700; color: var(--text-dark); }
+.day-block { background: var(--warm-white); border-radius: var(--radius-sm); border: 1.5px solid var(--border); padding: 12px; margin-bottom: 8px; }
+.day-block h4 { font-size: 13px; font-weight: 700; color: var(--peach); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.activity-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.activity-row:last-child { border-bottom: none; }
+.act-time { color: var(--text-light); min-width: 50px; font-weight: 600; }
+
+/* ==================== GOALS PAGE ==================== */
+.goal-card { background: white; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 14px 16px; margin: 10px 16px; box-shadow: var(--shadow-sm); }
+.goal-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--text-dark); margin-bottom: 4px; }
+.goal-progress { height: 6px; background: var(--border); border-radius: 3px; margin: 10px 0; overflow: hidden; }
+.goal-progress-bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--sage), var(--mint)); transition: width 0.5s ease; }
+.goal-desc { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+.pin-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; background: var(--peach-light); color: var(--peach); padding: 2px 8px; border-radius: 50px; font-weight: 700; margin-left: 6px; }
+
+/* ==================== FINANCE PAGE ==================== */
+.finance-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 16px; }
+.fin-card { background: white; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 10px; text-align: center; }
+.fin-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 4px; }
+.fin-value { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; }
+.fin-income { color: var(--sage); }
+.fin-expense { color: #E8756A; }
+.fin-balance { color: var(--text-dark); }
+.tx-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.tx-row:last-child { border-bottom: none; }
+.tx-cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.tx-info { flex: 1; }
+.tx-amount { font-weight: 700; }
+.tx-amount.positive { color: var(--sage); }
+.tx-amount.negative { color: #E8756A; }
+
+/* LEAF DECORATION */
+.leaf-deco { position: absolute; opacity: 0.12; pointer-events: none; }
+
+/* SECTION DIVIDER */
+.section-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); padding: 12px 20px 4px; }
+
+/* FAB */
+.fab { position: fixed; bottom: 76px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: var(--peach); color: white; border: none; cursor: pointer; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(242,184,150,0.5); z-index: 90; transition: all 0.2s; }
+.fab:hover { transform: scale(1.08); background: #E8A080; }
+.fab:active { transform: scale(0.96); }
+.fab.hidden { display: none; }
+
+/* PUG SVG */
+.pug-svg { display: block; }
+
+/* SCROLL AREA */
+.scroll-area { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* TRIPS TABS */
+.trip-tabs { display: flex; border-bottom: 1.5px solid var(--border); margin: 0 16px; }
+.trip-tab { flex: 1; padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-light); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: all 0.2s; }
+.trip-tab.active { color: var(--peach); border-bottom-color: var(--peach); }
+.trip-panel { display: none; }
+.trip-panel.active { display: block; }
+
+/* PINNED GOALS on home */
+.pinned-goal-item { background: var(--sage-pale); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; border: 1.5px solid var(--sage-light); }
+.pinned-goal-name { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.pinned-goal-bar { height: 5px; background: var(--border); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.pinned-goal-fill { height: 100%; background: var(--sage); border-radius: 3px; transition: width 0.4s; }
+
+/* CAT COLORS */
+.cat-color-0 { background: var(--peach); }
+.cat-color-1 { background: var(--sage); }
+.cat-color-2 { background: var(--mint); }
+.cat-color-3 { background: #E8C07A; }
+.cat-color-4 { background: #C4A0D0; }
+.cat-color-5 { background: #A0C4D0; }
+.cat-color-6 { background: #D0A0A0; }
+</style>
 </head>
 <body>
 
-    <!-- 🏠 PESTAÑA PRINCIPAL -->
-    <section id="page-home" class="page active px-6 pt-8">
-        <div class="text-center mb-6">
-            <div class="flex justify-center mb-3">
-                <div class="pug-head">
-                    <div class="pug-ear" style="left:-4px;transform:rotate(-20deg)"></div>
-                    <div class="pug-ear" style="right:-4px;transform:rotate(20deg)"></div>
-                </div>
-            </div>
-            <h1 class="text-xl font-bold text-slate-800">Para Javiera, con Amor 🌿</h1>
-            <p id="time-counter" class="text-[10px] text-emerald-800 font-bold uppercase mt-1 tracking-widest"></p>
-        </div>
+<!-- BOTTOM NAV -->
+<nav id="nav">
+  <button class="nav-btn active" onclick="showPage('home',this)" data-page="home">
+    <span class="nav-icon">🏡</span>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('org',this)" data-page="org">
+    <span class="nav-icon">✅</span>
+    <span>Tareas</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('study',this)" data-page="study">
+    <span class="nav-icon">📚</span>
+    <span>Estudio</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('recipes',this)" data-page="recipes">
+    <span class="nav-icon">🍳</span>
+    <span>Recetas</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('dates',this)" data-page="dates">
+    <span class="nav-icon">💌</span>
+    <span>Citas</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('trips',this)" data-page="trips">
+    <span class="nav-icon">✈️</span>
+    <span>Viajes</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('goals',this)" data-page="goals">
+    <span class="nav-icon">🌟</span>
+    <span>Metas</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('finance',this)" data-page="finance">
+    <span class="nav-icon">💰</span>
+    <span>Finanzas</span>
+  </button>
+</nav>
 
-        <div class="grid grid-cols-3 gap-3 mb-6">
-            <button onclick="showPage('org')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🌿 ORGANIZACION</button>
-            <button onclick="showPage('study')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🎓 ESTUDIO</button>
-            <button onclick="showPage('recipes')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">👩‍🍳 COCINA</button>
-            <button onclick="showPage('citas')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">✨ CITAS</button>
-            <button onclick="showPage('travel')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">✈️ VIAJES</button>
-            <button onclick="showPage('goals')" class="card p-3 flex flex-col items-center gap-1 text-[9px] font-bold">🎯 METAS</button>
-            <button onclick="showPage('money')" class="card col-span-3 p-4 flex justify-center items-center gap-2 bg-slate-800 text-white text-[10px] font-bold uppercase tracking-widest">💰 FINANZAS PERSONALES</button>
-        </div>
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openFab()">＋</button>
 
-        <div id="pinned-goal-home" class="card p-4 mb-6 border-l-4 border-amber-400 hidden">
-            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-[8px]">Meta Prioritaria 🎯</p>
-            <p id="pinned-goal-text" class="text-xs font-bold mt-1"></p>
-        </div>
+<!-- ==================== HOME PAGE ==================== -->
+<div id="home" class="page active">
+  <div class="hero" style="background: linear-gradient(135deg, var(--peach-pale) 0%, var(--sand-light) 60%, var(--sage-pale) 100%); padding: 28px 20px 16px; position:relative; overflow:hidden;">
+    <svg class="leaf-deco" style="top:-10px;right:-10px;width:100px;" viewBox="0 0 100 80"><ellipse cx="70" cy="30" rx="35" ry="18" fill="#8BAF7C" transform="rotate(-30 70 30)"/><ellipse cx="30" cy="55" rx="28" ry="14" fill="#A8D5C2" transform="rotate(20 30 55)"/></svg>
+    <svg class="leaf-deco" style="bottom:0;left:-5px;width:80px;" viewBox="0 0 80 80"><ellipse cx="20" cy="60" rx="25" ry="12" fill="#F2B896" transform="rotate(-15 20 60)"/></svg>
+    <h1 style="font-size:24px; line-height:1.3; color:var(--text-dark);">Para <em style="color:var(--peach);font-style:italic;">Javiera</em>,<br>con <em style="color:var(--sage);font-style:italic;">Amor</em> 🌿</h1>
+    <div id="counter" style="margin-top:10px;"></div>
+    <div class="pug-container" style="margin:10px 0;">
+      <svg class="pug-svg" width="80" height="80" viewBox="0 0 80 80">
+        <!-- Pug negro "Lenga" -->
+        <ellipse cx="40" cy="52" rx="22" ry="18" fill="#1a1a1a"/>
+        <ellipse cx="40" cy="35" rx="18" ry="16" fill="#2a2a2a"/>
+        <ellipse cx="40" cy="35" rx="14" ry="12" fill="#1a1a1a"/>
+        <!-- orejas -->
+        <ellipse cx="25" cy="28" rx="8" ry="6" fill="#111" transform="rotate(-20 25 28)"/>
+        <ellipse cx="55" cy="28" rx="8" ry="6" fill="#111" transform="rotate(20 55 28)"/>
+        <!-- cara clara -->
+        <ellipse cx="40" cy="38" rx="11" ry="9" fill="#3a3a3a"/>
+        <!-- ojos -->
+        <circle cx="35" cy="34" r="4" fill="#fff"/>
+        <circle cx="45" cy="34" r="4" fill="#fff"/>
+        <circle cx="36" cy="34.5" r="2.5" fill="#111"/>
+        <circle cx="46" cy="34.5" r="2.5" fill="#111"/>
+        <circle cx="36.8" cy="33.8" r="0.8" fill="#fff"/>
+        <circle cx="46.8" cy="33.8" r="0.8" fill="#fff"/>
+        <!-- nariz aplastada -->
+        <ellipse cx="40" cy="39" rx="6" ry="4" fill="#111"/>
+        <ellipse cx="38" cy="39" rx="2.5" ry="2" fill="#0a0a0a"/>
+        <ellipse cx="42" cy="39" rx="2.5" ry="2" fill="#0a0a0a"/>
+        <!-- boca -->
+        <path d="M36 42 Q40 45 44 42" stroke="#555" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- cuerpo rizado -->
+        <ellipse cx="40" cy="60" rx="18" ry="13" fill="#1a1a1a"/>
+        <!-- collar peach -->
+        <rect x="26" y="47" width="28" height="5" rx="2.5" fill="var(--peach)" opacity="0.9"/>
+        <!-- patitas -->
+        <ellipse cx="29" cy="70" rx="6" ry="4" fill="#1a1a1a"/>
+        <ellipse cx="51" cy="70" rx="6" ry="4" fill="#1a1a1a"/>
+        <!-- rabo -->
+        <path d="M58 55 Q68 50 65 43" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <!-- arrugas -->
+        <path d="M34 36 Q37 33 40 36" stroke="#555" stroke-width="1" fill="none" opacity="0.7"/>
+        <path d="M40 36 Q43 33 46 36" stroke="#555" stroke-width="1" fill="none" opacity="0.7"/>
+      </svg>
+    </div>
+    <p style="font-size:12px; color:var(--text-light); margin-top:-4px; font-style:italic;">Lenga te manda besitos 🐾</p>
+  </div>
 
-        <div class="card p-5 mb-8 bg-emerald-50/20">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest italic">💊 Mis Medicamentos</h3>
-                <button onclick="openModal('modal-med')" class="text-emerald-600 font-bold text-xs">+ Añadir</button>
-            </div>
-            <div id="med-list-home" class="space-y-3"></div>
-        </div>
+  <div class="counter-chips" style="margin:12px 16px 0;">
+    <div class="counter-chip">❤️ <span id="chip-days">0</span> días</div>
+    <div class="counter-chip">⏰ <span id="chip-hours">0</span> horas</div>
+    <div class="counter-chip">📅 <span id="chip-date"></span></div>
+  </div>
 
-        <div class="card p-5 max-w-[320px] mx-auto border-t-2 border-emerald-100">
-            <h3 class="text-[9px] font-bold text-slate-400 uppercase mb-4 text-center tracking-widest" id="cal-month-title"></h3>
-            <div id="home-calendar" class="calendar-grid"></div>
-        </div>
-    </section>
+  <!-- Tareas de hoy -->
+  <div class="section-label">📋 Tareas de hoy</div>
+  <div class="card">
+    <div id="today-tasks-list">
+      <div class="empty"><p>No hay tareas para hoy</p></div>
+    </div>
+  </div>
 
-    <!-- 🌿 1. ORGANIZACIÓN -->
-    <section id="page-org" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver al Inicio</button>
-        <h2 class="text-xl font-bold mb-4">Organización</h2>
-        <div class="mb-6">
-            <h3 class="text-[9px] font-bold text-slate-400 uppercase mb-3 tracking-widest italic">📅 Vista Semanal (Evaluaciones)</h3>
-            <div id="week-calendar" class="week-grid"></div>
-        </div>
-        <div class="card p-4 space-y-3 mb-6">
-            <input id="task-name" type="text" placeholder="¿Qué anotamos hoy?" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none">
-            <input id="task-date" type="date" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none">
-            <button onclick="addTask()" class="w-full btn-green py-3">Añadir Tarea</button>
-        </div>
-        <div id="org-list" class="space-y-3"></div>
-    </section>
+  <!-- Medicamentos -->
+  <div class="section-label">💊 Medicamentos de hoy</div>
+  <div class="card">
+    <div id="home-meds-list">
+      <div class="empty"><p>No hay medicamentos registrados</p></div>
+    </div>
+    <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="openModal('med-modal')">+ Agregar medicamento</button>
+  </div>
 
-    <!-- 🎓 2. ESTUDIO -->
-    <section id="page-study" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <div class="card p-8 mb-6 text-center">
-            <div id="timer-clock" class="text-5xl font-black text-slate-800 mb-6 tracking-tighter">25:00</div>
-            <div class="flex gap-2 justify-center mb-6">
-                <button onclick="toggleTimer()" id="timer-btn" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold">INICIAR</button>
-                <button onclick="resetTimer()" class="bg-slate-100 text-slate-500 px-6 py-4 rounded-2xl font-bold">Reset</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="setTimer(25)" class="bg-emerald-50 text-emerald-800 p-2 rounded-lg text-[9px] font-bold uppercase">25' Estudio</button>
-                <button onclick="setTimer(5)" class="bg-blue-50 text-blue-800 p-2 rounded-lg text-[9px] font-bold uppercase">5' Relax</button>
-            </div>
-            <div class="flex gap-2 mt-4">
-                <input id="custom-min" type="number" placeholder="Personalizado" class="w-full p-2 bg-slate-50 rounded-lg text-xs">
-                <button onclick="setTimer(document.getElementById('custom-min').value)" class="bg-slate-800 text-white px-4 rounded-lg text-xs font-bold">Ir</button>
-            </div>
-        </div>
-        <div class="card p-4 space-y-3">
-            <h3 class="text-[10px] font-bold text-slate-400 uppercase">📅 Registro Evaluaciones</h3>
-            <input id="ex-name" type="text" placeholder="Ramo / Examen" class="w-full border-b p-2 text-sm">
-            <input id="ex-date" type="date" class="w-full border-b p-2 text-sm">
-            <button onclick="addExam()" class="text-xs font-bold text-indigo-600 uppercase">+ Registrar</button>
-        </div>
-        <div id="exam-list" class="mt-4 space-y-2"></div>
-    </section>
+  <!-- Metas ancladas -->
+  <div class="section-label" id="pinned-goals-label" style="display:none;">⭐ Mis metas</div>
+  <div class="card" id="pinned-goals-home" style="display:none;">
+    <div id="pinned-goals-list"></div>
+  </div>
 
-    <!-- 👩‍🍳 3. RECETAS -->
-    <section id="page-recipes" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <h2 class="text-xl font-bold mb-4">Cocina 👩‍🍳</h2>
-        <div class="card p-4 space-y-3 mb-6">
-            <input id="rec-name" type="text" placeholder="Nombre" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <textarea id="rec-ing" placeholder="Ingredientes (ml/gr)" class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
-            <textarea id="rec-inst" placeholder="Pasos" class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
-            <input id="rec-time" type="text" placeholder="Tiempo" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <button onclick="addRecipe()" class="w-full btn-green py-3">Guardar</button>
-        </div>
-        <div id="recipe-grid" class="grid grid-cols-2 gap-3"></div>
-    </section>
+  <!-- Próximas citas -->
+  <div class="section-label">💌 Próximas citas románticas</div>
+  <div class="card">
+    <div id="home-dates-list">
+      <div class="empty"><p>No hay citas próximas</p></div>
+    </div>
+  </div>
 
-    <!-- ✨ 4. CITAS -->
-    <section id="page-citas" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <h2 class="text-xl font-bold mb-4">✨ Ideas Citas</h2>
-        <div class="card p-4 space-y-3 mb-6">
-            <input id="cite-title" type="text" placeholder="Plan" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <input id="cite-place" type="text" placeholder="Lugar" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <input id="cite-date" type="date" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <button onclick="addCite()" class="w-full btn-green py-3">Guardar Idea</button>
-        </div>
-        <div id="cite-list" class="space-y-3"></div>
-    </section>
+  <!-- Calendario -->
+  <div class="section-label">📆 Calendario</div>
+  <div class="card">
+    <div class="cal-nav">
+      <button onclick="calNav(-1)">‹</button>
+      <h3 id="cal-title"></h3>
+      <button onclick="calNav(1)">›</button>
+    </div>
+    <table class="mini-cal">
+      <thead><tr><th>L</th><th>M</th><th>M</th><th>J</th><th>V</th><th>S</th><th>D</th></tr></thead>
+      <tbody id="cal-body"></tbody>
+    </table>
+    <div id="cal-events-today" style="margin-top:10px;"></div>
+  </div>
 
-    <!-- ✈️ 5. VIAJES -->
-    <section id="page-travel" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <h2 class="text-xl font-bold mb-4">✈️ Viajes</h2>
-        <div class="card p-5 mb-6 space-y-4">
-            <input id="trip-dest" type="text" placeholder="¿A dónde?" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <div id="trip-budget-input-list" class="space-y-2">
-                <div class="flex gap-2">
-                    <input type="text" placeholder="Cat. (Vuelo, etc)" class="trip-cat-input w-1/2 p-2 text-xs rounded-lg border">
-                    <input type="number" placeholder="Monto $" class="trip-val-input w-1/2 p-2 text-xs rounded-lg border">
-                </div>
-            </div>
-            <button onclick="addBudgetRow()" class="text-[10px] font-bold text-indigo-500 uppercase">+ Añadir Gasto</button>
-            <textarea id="trip-it" placeholder="Itinerario..." class="w-full p-3 bg-slate-50 rounded-xl text-xs h-24"></textarea>
-            <button onclick="addTrip()" class="w-full btn-green py-4">Guardar Viaje</button>
-        </div>
-        <div id="trip-list" class="space-y-4"></div>
-    </section>
+  <!-- Botones a pestañas -->
+  <div class="section-label">🌿 Ir a...</div>
+  <div class="home-grid" style="margin-bottom:20px;">
+    <div class="home-nav-btn" onclick="showPage('org',document.querySelector('[data-page=org]'))">
+      <span class="btn-icon">✅</span><span class="btn-label">Organización</span>
+    </div>
+    <div class="home-nav-btn" onclick="showPage('study',document.querySelector('[data-page=study]'))">
+      <span class="btn-icon">📚</span><span class="btn-label">Estudio</span>
+    </div>
+    <div class="home-nav-btn" onclick="showPage('recipes',document.querySelector('[data-page=recipes]'))">
+      <span class="btn-icon">🍳</span><span class="btn-label">Recetas</span>
+    </div>
+    <div class="home-nav-btn" onclick="showPage('dates',document.querySelector('[data-page=dates]'))">
+      <span class="btn-icon">💌</span><span class="btn-label">Ideas de Citas</span>
+    </div>
+    <div class="home-nav-btn" onclick="showPage('trips',document.querySelector('[data-page=trips]'))">
+      <span class="btn-icon">✈️</span><span class="btn-label">Viajes</span>
+    </div>
+    <div class="home-nav-btn" onclick="showPage('goals',document.querySelector('[data-page=goals]'))">
+      <span class="btn-icon">🌟</span><span class="btn-label">Metas</span>
+    </div>
+  </div>
+</div>
 
-    <!-- 🎯 6. METAS -->
-    <section id="page-goals" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <h2 class="text-xl font-bold mb-4 italic">🎯 Metas</h2>
-        <div class="card p-4 space-y-3 mb-6">
-            <input id="goal-name" type="text" placeholder="Título" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <textarea id="goal-actions" placeholder="Acciones diarias..." class="w-full p-3 bg-slate-50 rounded-xl text-xs h-20"></textarea>
-            <button onclick="addGoal()" class="w-full btn-green py-3">Crear Meta</button>
-        </div>
-        <div id="goals-list" class="space-y-3"></div>
-    </section>
+<!-- ==================== ORG PAGE ==================== -->
+<div id="org" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">✅ Organización</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Tu lista de tareas pendientes</p>
+  </div>
+  <div class="section-label">Tareas de hoy</div>
+  <div class="card" id="org-today-card">
+    <div id="org-today-list"><div class="empty"><p>Sin tareas para hoy</p></div></div>
+  </div>
+  <div class="section-label">Próximas tareas</div>
+  <div class="card" id="org-upcoming-card">
+    <div id="org-upcoming-list"><div class="empty"><p>Sin tareas próximas</p></div></div>
+  </div>
+  <div class="section-label">Tareas completadas</div>
+  <div class="card">
+    <div id="org-done-list"><div class="empty"><p>Nada completado aún</p></div></div>
+  </div>
+</div>
 
-    <!-- 💰 7. FINANZAS -->
-    <section id="page-money" class="page px-6 pt-6">
-        <button onclick="showPage('home')" class="mb-4 text-[10px] font-bold text-slate-400 uppercase">← Volver</button>
-        <div class="grid grid-cols-2 gap-3 mb-6">
-            <div class="card p-4 bg-emerald-50 text-center"><p class="text-[9px] font-bold text-emerald-600 tracking-widest uppercase">Mes In</p><p id="fin-in" class="text-lg font-black">$0</p></div>
-            <div class="card p-4 bg-rose-50 text-center"><p class="text-[9px] font-bold text-rose-600 tracking-widest uppercase">Mes Out</p><p id="fin-out" class="text-lg font-black">$0</p></div>
-        </div>
-        <div class="card p-5 space-y-3 mb-6">
-            <select id="fin-type" onchange="toggleFinCat()" class="w-full p-3 bg-slate-50 rounded-xl text-sm border-none"><option value="out">Gasto</option><option value="in">Ingreso</option></select>
-            <input id="fin-desc" type="text" placeholder="Descripción" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <input id="fin-val" type="number" placeholder="Monto $" class="w-full p-3 bg-slate-50 rounded-xl text-sm">
-            <div id="fin-cat-wrapper">
-                <select id="fin-cat" class="w-full p-3 bg-slate-50 rounded-xl text-sm mb-2"></select>
-                <div class="flex gap-2"><input id="fin-new-cat" type="text" placeholder="Nueva Cat" class="flex-1 p-2 bg-white rounded-lg border text-xs"><button onclick="addFinCat()" class="bg-slate-800 text-white px-3 rounded-lg text-[9px] font-bold uppercase tracking-widest">OK</button></div>
-            </div>
-            <button onclick="addFinEntry()" class="w-full btn-green py-3">Registrar</button>
-        </div>
-        <div class="h-[200px] mb-6"><canvas id="finChart"></canvas></div>
-        <div id="fin-list" class="space-y-2"></div>
-    </section>
+<!-- ==================== STUDY PAGE ==================== -->
+<div id="study" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">📚 Estudio</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Pomodoro + calendario de evaluaciones</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="dot"></span> Timer Pomodoro</div>
+    <div class="pomodoro-display">
+      <!-- Pug estudiando -->
+      <div class="pug-study">
+        <svg width="70" height="60" viewBox="0 0 70 60">
+          <ellipse cx="35" cy="40" rx="18" ry="14" fill="#1a1a1a"/>
+          <ellipse cx="35" cy="28" rx="15" ry="13" fill="#2a2a2a"/>
+          <ellipse cx="35" cy="28" rx="11" ry="10" fill="#1a1a1a"/>
+          <ellipse cx="22" cy="22" rx="6" ry="5" fill="#111" transform="rotate(-20 22 22)"/>
+          <ellipse cx="48" cy="22" rx="6" ry="5" fill="#111" transform="rotate(20 48 22)"/>
+          <ellipse cx="35" cy="30" rx="9" ry="7" fill="#3a3a3a"/>
+          <circle cx="31" cy="27" r="3" fill="#fff"/>
+          <circle cx="39" cy="27" r="3" fill="#fff"/>
+          <circle cx="32" cy="27.5" r="2" fill="#111"/>
+          <circle cx="40" cy="27.5" r="2" fill="#111"/>
+          <!-- lentecitos -->
+          <rect x="27" y="24" width="8" height="6" rx="3" fill="none" stroke="var(--peach)" stroke-width="1.5"/>
+          <rect x="37" y="24" width="8" height="6" rx="3" fill="none" stroke="var(--peach)" stroke-width="1.5"/>
+          <path d="M35 27 L37 27" stroke="var(--peach)" stroke-width="1"/>
+          <ellipse cx="35" cy="32" rx="4" ry="3" fill="#111"/>
+          <!-- collar -->
+          <rect x="23" y="38" width="24" height="4" rx="2" fill="var(--sage)" opacity="0.9"/>
+          <!-- librito -->
+          <rect x="20" y="50" width="30" height="8" rx="2" fill="var(--peach-light)" stroke="var(--border)" stroke-width="1"/>
+          <line x1="35" y1="50" x2="35" y2="58" stroke="var(--border)" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="timer-circle" id="timer-circle">
+        <div class="timer-time" id="timer-display">25:00</div>
+        <div class="timer-mode" id="timer-mode-label">Estudio</div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn btn-primary" onclick="startTimer()">▶ Iniciar</button>
+        <button class="btn btn-outline" onclick="pauseTimer()">⏸ Pausar</button>
+        <button class="btn btn-outline" onclick="resetTimer()">↺ Resetear</button>
+      </div>
+      <div class="timer-btns">
+        <button class="btn btn-sm btn-primary" onclick="setTimer(25,'Estudio 🧠')">25 min Estudio</button>
+        <button class="btn btn-sm btn-sage" onclick="setTimer(5,'Descanso 🌿')">5 min Descanso</button>
+        <button class="btn btn-sm btn-outline" onclick="openModal('custom-timer-modal')">Personalizado</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-label">Sesiones completadas hoy</div>
+  <div class="card">
+    <div id="pomodoro-sessions" style="font-size:24px; letter-spacing:4px;">-</div>
+    <p style="font-size:12px; color:var(--text-light); margin-top:4px;">🍅 = estudio &nbsp; 🌿 = descanso</p>
+  </div>
+  <div class="section-label">Evaluaciones</div>
+  <div class="card">
+    <div class="cal-nav">
+      <button onclick="studyCalNav(-1)">‹</button>
+      <h3 id="study-cal-title"></h3>
+      <button onclick="studyCalNav(1)">›</button>
+    </div>
+    <table class="mini-cal">
+      <thead><tr><th>L</th><th>M</th><th>M</th><th>J</th><th>V</th><th>S</th><th>D</th></tr></thead>
+      <tbody id="study-cal-body"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div id="study-events-list"><div class="empty"><p>No hay evaluaciones registradas</p></div></div>
+  </div>
+</div>
 
-    <!-- MODAL MEDS -->
-    <div id="modal-med" class="fixed inset-0 bg-black/60 hidden z-[100] p-6 items-center justify-center backdrop-blur-sm">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-3 text-center">
-            <h2 class="font-bold">Nueva Medicina</h2>
-            <input id="med-name" type="text" placeholder="Nombre" class="w-full border p-4 rounded-2xl">
-            <input id="med-time" type="time" class="w-full border p-4 rounded-2xl">
-            <button onclick="saveMed()" class="w-full btn-green py-4 font-bold uppercase tracking-widest text-[10px]">Guardar</button>
-            <button onclick="closeModal()" class="w-full text-slate-400 text-xs">Cerrar</button>
+<!-- ==================== RECIPES PAGE ==================== -->
+<div id="recipes" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">🍳 Mis Recetas</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Tu recetario personal</p>
+  </div>
+  <div style="padding:12px 16px 4px;">
+    <input type="text" id="recipe-search" placeholder="🔍 Buscar receta..." oninput="renderRecipes()" style="background:white;">
+  </div>
+  <div id="recipes-list"></div>
+</div>
+
+<!-- ==================== DATES PAGE ==================== -->
+<div id="dates" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">💌 Ideas de Citas</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Planes y panoramas para los dos 🌸</p>
+  </div>
+  <div style="padding:12px 16px 4px; display:flex; gap:8px; flex-wrap:wrap;">
+    <button class="btn btn-sm btn-outline active-filter" onclick="filterDates('all',this)">Todas</button>
+    <button class="btn btn-sm btn-outline" onclick="filterDates('pending',this)">Pendientes</button>
+    <button class="btn btn-sm btn-outline" onclick="filterDates('done',this)">Realizadas</button>
+  </div>
+  <div id="dates-list"></div>
+</div>
+
+<!-- ==================== TRIPS PAGE ==================== -->
+<div id="trips" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">✈️ Viajes</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Planifica tus aventuras 🗺️</p>
+  </div>
+  <div id="trips-list-view">
+    <div id="trips-cards"></div>
+  </div>
+  <div id="trip-detail-view" style="display:none;">
+    <div style="padding:12px 16px;">
+      <button class="btn btn-outline btn-sm" onclick="showTripsMain()">← Volver</button>
+    </div>
+    <div id="trip-detail-content"></div>
+  </div>
+</div>
+
+<!-- ==================== GOALS PAGE ==================== -->
+<div id="goals" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">🌟 Mis Metas</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Cada paso te acerca más lejos ✨</p>
+  </div>
+  <div id="goals-list"></div>
+</div>
+
+<!-- ==================== FINANCE PAGE ==================== -->
+<div id="finance" class="page">
+  <div class="page-header">
+    <h2 style="font-size:22px; color:var(--text-dark);">💰 Finanzas</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-top:4px;" id="finance-month-label"></p>
+  </div>
+  <div class="finance-summary">
+    <div class="fin-card"><div class="fin-label">Ingresos</div><div class="fin-value fin-income" id="fin-income">$0</div></div>
+    <div class="fin-card"><div class="fin-label">Gastos</div><div class="fin-value fin-expense" id="fin-expense">$0</div></div>
+    <div class="fin-card"><div class="fin-label">Balance</div><div class="fin-value fin-balance" id="fin-balance">$0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="dot sage"></span>Distribución</div>
+    <canvas id="finance-chart" height="180"></canvas>
+  </div>
+  <div class="section-label">Agregar transacción</div>
+  <div class="card">
+    <div class="form-group">
+      <label>Tipo</label>
+      <select id="tx-type"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monto ($)</label>
+        <input type="number" id="tx-amount" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="tx-date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <input type="text" id="tx-desc" placeholder="Ej: Almuerzo">
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <select id="tx-cat">
+        <option>Alimentación</option>
+        <option>Transporte</option>
+        <option>Salud</option>
+        <option>Educación</option>
+        <option>Entretenimiento</option>
+        <option>Ropa</option>
+        <option>Sueldo/Beca</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="addTransaction()" style="width:100%;">Agregar transacción</button>
+  </div>
+  <div class="section-label">Historial del mes</div>
+  <div class="card">
+    <div id="tx-list"><div class="empty"><p>Sin movimientos este mes</p></div></div>
+  </div>
+  <div style="padding:12px 16px 24px;">
+    <button class="btn btn-outline btn-sm" onclick="resetMonth()" style="color:#E8756A; border-color:#E8756A;">⟳ Resetear mes</button>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva tarea ✅</div>
+    <div class="form-group"><label>Tarea</label><input type="text" id="task-title" placeholder="Ej: Estudiar anatomía"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fecha</label><input type="date" id="task-date"></div>
+      <div class="form-group"><label>Prioridad</label>
+        <select id="task-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="baja">🟢 Baja</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Descripción</label><textarea id="task-desc" placeholder="Opcional..."></textarea></div>
+    <button class="btn btn-primary" onclick="addTask()" style="width:100%;margin-top:4px;">Guardar tarea</button>
+    <button class="btn btn-outline" onclick="closeModal('task-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Add Study Event Modal -->
+<div class="modal-overlay" id="study-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva evaluación 📖</div>
+    <div class="form-group"><label>Materia / evaluación</label><input type="text" id="study-title" placeholder="Ej: Parcial Bioquímica"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fecha</label><input type="date" id="study-date"></div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="study-type"><option>Examen</option><option>Parcial</option><option>Prueba</option><option>Tarea</option><option>Exposición</option><option>Otro</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Notas</label><textarea id="study-notes" placeholder="Temas a estudiar..."></textarea></div>
+    <button class="btn btn-primary" onclick="addStudyEvent()" style="width:100%;margin-top:4px;">Guardar</button>
+    <button class="btn btn-outline" onclick="closeModal('study-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Add Recipe Modal -->
+<div class="modal-overlay" id="recipe-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva receta 🍳</div>
+    <div class="form-group"><label>Nombre</label><input type="text" id="recipe-name" placeholder="Ej: Pasta al pesto"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Categoría</label>
+        <select id="recipe-cat"><option>Desayuno</option><option>Almuerzo</option><option>Cena</option><option>Postre</option><option>Snack</option><option>Bebida</option></select>
+      </div>
+      <div class="form-group"><label>Tiempo (min)</label><input type="number" id="recipe-time" placeholder="30"></div>
+    </div>
+    <div class="form-group"><label>Ingredientes (uno por línea)</label><textarea id="recipe-ingredients" placeholder="2 tazas de harina&#10;1 huevo&#10;..."></textarea></div>
+    <div class="form-group"><label>Preparación</label><textarea id="recipe-steps" placeholder="Pasos de la receta..."></textarea></div>
+    <div class="form-group"><label>Notas</label><input type="text" id="recipe-notes" placeholder="Variaciones, tips..."></div>
+    <button class="btn btn-primary" onclick="addRecipe()" style="width:100%;margin-top:4px;">Guardar receta</button>
+    <button class="btn btn-outline" onclick="closeModal('recipe-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Add Date Modal -->
+<div class="modal-overlay" id="date-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva idea de cita 💌</div>
+    <div class="form-group"><label>Título</label><input type="text" id="date-title" placeholder="Ej: Picnic en el parque"></div>
+    <div class="form-group"><label>Descripción</label><textarea id="date-desc" placeholder="¿En qué consiste?"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fecha (opcional)</label><input type="date" id="date-date"></div>
+      <div class="form-group"><label>Categoría</label>
+        <select id="date-cat"><option>Romántica</option><option>Aventura</option><option>Cultura</option><option>Naturaleza</option><option>Comida</option><option>Viaje</option><option>Caseros</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Lugar</label><input type="text" id="date-place" placeholder="Ej: Parque Bicentenario"></div>
+    <button class="btn btn-primary" onclick="addDate()" style="width:100%;margin-top:4px;">Guardar idea</button>
+    <button class="btn btn-outline" onclick="closeModal('date-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Add Trip Modal -->
+<div class="modal-overlay" id="trip-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo viaje ✈️</div>
+    <div class="form-group"><label>Destino</label><input type="text" id="trip-dest" placeholder="Ej: Cartagena, Colombia"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Fecha inicio</label><input type="date" id="trip-start"></div>
+      <div class="form-group"><label>Fecha fin</label><input type="date" id="trip-end"></div>
+    </div>
+    <div class="form-group"><label>Descripción</label><textarea id="trip-desc" placeholder="¿Qué harán?"></textarea></div>
+    <button class="btn btn-primary" onclick="addTrip()" style="width:100%;margin-top:4px;">Crear viaje</button>
+    <button class="btn btn-outline" onclick="closeModal('trip-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Add Goal Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva meta 🌟</div>
+    <div class="form-group"><label>Meta</label><input type="text" id="goal-title" placeholder="Ej: Aprender a cocinar sushi"></div>
+    <div class="form-group"><label>Descripción</label><textarea id="goal-desc" placeholder="¿Por qué es importante?"></textarea></div>
+    <div class="form-group"><label>Acciones para lograrlo (una por línea)</label><textarea id="goal-actions" placeholder="Buscar receta&#10;Comprar ingredientes&#10;Practicar 3 veces"></textarea></div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" id="goal-pin" style="width:auto;height:auto;padding:0;">
+      <label for="goal-pin" style="margin:0;font-size:13px;color:var(--text-mid);text-transform:none;letter-spacing:0;">📌 Anclar al inicio</label>
+    </div>
+    <button class="btn btn-primary" onclick="addGoal()" style="width:100%;margin-top:4px;">Guardar meta</button>
+    <button class="btn btn-outline" onclick="closeModal('goal-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Med Modal -->
+<div class="modal-overlay" id="med-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Agregar medicamento 💊</div>
+    <div class="form-group"><label>Nombre</label><input type="text" id="med-name" placeholder="Ej: Vitamina D"></div>
+    <div class="form-group"><label>Dosis</label><input type="text" id="med-dose" placeholder="Ej: 1 pastilla"></div>
+    <div class="form-group"><label>Días</label>
+      <select id="med-days">
+        <option value="todos">Todos los días</option>
+        <option value="lmv">Lun, Mié, Vie</option>
+        <option value="finsemana">Fin de semana</option>
+        <option value="personalizado">Personalizado</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Horarios (separados por coma)</label><input type="text" id="med-times" placeholder="Ej: 08:00, 20:00"></div>
+    <button class="btn btn-primary" onclick="addMed()" style="width:100%;margin-top:4px;">Guardar</button>
+    <button class="btn btn-outline" onclick="closeModal('med-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Custom Timer Modal -->
+<div class="modal-overlay" id="custom-timer-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Timer personalizado ⏱️</div>
+    <div class="form-row">
+      <div class="form-group"><label>Minutos</label><input type="number" id="custom-mins" value="45" min="1" max="180"></div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="custom-type"><option value="Estudio 🧠">Estudio</option><option value="Descanso 🌿">Descanso</option></select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="applyCustomTimer()" style="width:100%;">Aplicar</button>
+    <button class="btn btn-outline" onclick="closeModal('custom-timer-modal')" style="width:100%;margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ==============================
+// STORAGE HELPERS
+// ==============================
+function save(key, data) { try { localStorage.setItem('jav_'+key, JSON.stringify(data)); } catch(e){} }
+function load(key, def) { try { const d=localStorage.getItem('jav_'+key); return d ? JSON.parse(d) : def; } catch(e){ return def; } }
+
+// ==============================
+// DATA STORES
+// ==============================
+let tasks = load('tasks', []);
+let studyEvents = load('studyEvents', []);
+let recipes = load('recipes', []);
+let datePlans = load('dates', []);
+let trips = load('trips', []);
+let goals = load('goals', []);
+let transactions = load('transactions', []);
+let meds = load('meds', []);
+let medTaken = load('medTaken', {}); // { "medId_YYYY-MM-DD_time": true }
+let pomodoroSessions = load('pomodoroSessions_'+todayStr(), []);
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+// ==============================
+// NAVIGATION
+// ==============================
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  updateFab(id);
+  if(id==='home') renderHome();
+  if(id==='org') renderOrg();
+  if(id==='study') renderStudy();
+  if(id==='recipes') renderRecipes();
+  if(id==='dates') renderDates();
+  if(id==='trips') renderTrips();
+  if(id==='goals') renderGoals();
+  if(id==='finance') renderFinance();
+}
+
+function updateFab(page) {
+  const fab = document.getElementById('fab');
+  const fabMap = { org:'task-modal', study:'study-modal', recipes:'recipe-modal', dates:'date-modal', trips:'trip-modal', goals:'goal-modal' };
+  if(fabMap[page]) { fab.classList.remove('hidden'); fab.onclick=()=>openModal(fabMap[page]); }
+  else fab.classList.add('hidden');
+}
+updateFab('home');
+
+// ==============================
+// MODALS
+// ==============================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ==============================
+// COUNTER
+// ==============================
+function updateCounter() {
+  const start = new Date('2020-10-02T00:00:00');
+  const now = new Date();
+  const diff = now - start;
+  const days = Math.floor(diff/(1000*60*60*24));
+  const hours = Math.floor(diff/(1000*60*60));
+  document.getElementById('chip-days').textContent = days.toLocaleString();
+  document.getElementById('chip-hours').textContent = hours.toLocaleString();
+  const d = now;
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('chip-date').textContent = d.getDate()+' de '+months[d.getMonth()]+' '+d.getFullYear();
+}
+updateCounter();
+setInterval(updateCounter, 60000);
+
+// ==============================
+// CALENDAR
+// ==============================
+let calDate = new Date();
+let studyCalDate = new Date();
+
+function getAllEvents() {
+  let evs = [];
+  studyEvents.forEach(e=>{ if(e.date) evs.push({date:e.date,label:e.title,type:'estudio'}); });
+  datePlans.forEach(e=>{ if(e.date) evs.push({date:e.date,label:e.title,type:'cita'}); });
+  tasks.forEach(e=>{ if(e.date) evs.push({date:e.date,label:e.title,type:'tarea'}); });
+  return evs;
+}
+
+function renderCalendar(bodyId, titleId, date) {
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById(titleId).textContent = months[date.getMonth()]+' '+date.getFullYear();
+  const body = document.getElementById(bodyId);
+  const today = todayStr();
+  const events = getAllEvents();
+  const eventDates = events.map(e=>e.date);
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+  let startDow = firstDay.getDay(); if(startDow===0) startDow=7; startDow--;
+  const daysInMonth = new Date(date.getFullYear(), date.getMonth()+1, 0).getDate();
+  let html=''; let cell=0;
+  let row='<tr>';
+  for(let i=0;i<startDow;i++){row+='<td></td>';cell++;}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const isToday = ds===today;
+    const hasEv = eventDates.includes(ds);
+    row+=`<td class="${isToday?'today':''}${hasEv&&!isToday?' has-event':''}" onclick="showDayEvents('${ds}')">${d}</td>`;
+    cell++;
+    if(cell%7===0){html+=row+'</tr>';row='<tr>';}
+  }
+  while(cell%7!==0){row+='<td></td>';cell++;}
+  html+=row+'</tr>';
+  body.innerHTML=html;
+}
+
+function calNav(dir){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+dir,1); renderCalendar('cal-body','cal-title',calDate); }
+function studyCalNav(dir){ studyCalDate=new Date(studyCalDate.getFullYear(),studyCalDate.getMonth()+dir,1); renderCalendar('study-cal-body','study-cal-title',studyCalDate); renderStudyEventsList(); }
+
+function showDayEvents(ds){
+  const events=getAllEvents().filter(e=>e.date===ds);
+  const el=document.getElementById('cal-events-today');
+  if(!events.length){el.innerHTML='';return;}
+  const d=new Date(ds+'T12:00:00');
+  const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  let html=`<p style="font-size:12px;font-weight:700;color:var(--text-light);margin-bottom:6px;">${d.getDate()} de ${months[d.getMonth()]}</p>`;
+  events.forEach(e=>{
+    const colors={estudio:'badge-sage',cita:'badge-peach',tarea:'badge-mint'};
+    html+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;"><span class="badge ${colors[e.type]||'badge-sand'}">${e.type}</span><span>${e.label}</span></div>`;
+  });
+  el.innerHTML=html;
+}
+
+// ==============================
+// HOME
+// ==============================
+function renderHome(){
+  renderCalendar('cal-body','cal-title',calDate);
+  renderTodayTasks();
+  renderHomeDates();
+  renderHomeMeds();
+  renderPinnedGoals();
+}
+
+function renderTodayTasks(){
+  const today=todayStr();
+  const todayTasks=tasks.filter(t=>t.date===today&&!t.done);
+  const el=document.getElementById('today-tasks-list');
+  if(!todayTasks.length){el.innerHTML='<div class="empty"><p>¡Sin tareas para hoy! 🌿</p></div>';return;}
+  el.innerHTML=todayTasks.map(t=>`
+    <div class="check-item">
+      <div class="custom-check ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
+      <div style="flex:1">
+        <div class="check-label ${t.done?'done':''}">${t.title}</div>
+        ${t.desc?`<div style="font-size:11px;color:var(--text-light)">${t.desc}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function renderHomeDates(){
+  const today=new Date();
+  const upcoming=datePlans.filter(d=>d.date&&new Date(d.date+'T12:00:00')>=today&&!d.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  const el=document.getElementById('home-dates-list');
+  if(!upcoming.length){el.innerHTML='<div class="empty"><p>No hay citas próximas</p></div>';return;}
+  el.innerHTML=upcoming.map(d=>{
+    const dd=new Date(d.date+'T12:00:00');
+    const months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    return `<div class="list-item">
+      <div style="text-align:center;background:var(--peach-light);border-radius:8px;padding:6px 10px;min-width:44px;">
+        <div style="font-size:16px;font-weight:700;color:var(--peach)">${dd.getDate()}</div>
+        <div style="font-size:10px;color:var(--text-light)">${months[dd.getMonth()]}</div>
+      </div>
+      <div class="list-item-content"><div class="list-item-title">${d.title}</div><div class="list-item-sub">${d.place||''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ==============================
+// MEDS
+// ==============================
+function renderHomeMeds(){
+  const el=document.getElementById('home-meds-list');
+  const today=todayStr();
+  if(!meds.length){el.innerHTML='<div class="empty"><p>Sin medicamentos registrados</p></div>';return;}
+  el.innerHTML=meds.map(m=>{
+    const times=m.times||[];
+    const checksHtml=times.map(t=>{
+      const key=m.id+'_'+today+'_'+t;
+      const taken=medTaken[key];
+      return `<button class="med-dose-btn ${taken?'taken':''}" onclick="toggleMed('${m.id}','${t}')">${t} ${taken?'✓':'○'}</button>`;
+    }).join('');
+    return `<div class="med-item">
+      <div class="med-icon">💊</div>
+      <div class="med-info">
+        <div class="med-name">${m.name}</div>
+        <div class="med-schedule">${m.dose} · ${m.daysLabel}</div>
+        <div class="med-checks">${checksHtml}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteMed('${m.id}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function addMed(){
+  const name=document.getElementById('med-name').value.trim();
+  if(!name) return;
+  const daysMap={todos:'Todos los días',lmv:'Lun, Mié, Vie',finsemana:'Fin de semana',personalizado:'Personalizado'};
+  const days=document.getElementById('med-days').value;
+  const timesRaw=document.getElementById('med-times').value;
+  const times=timesRaw.split(',').map(t=>t.trim()).filter(Boolean);
+  const med={id:Date.now().toString(),name,dose:document.getElementById('med-dose').value,days,daysLabel:daysMap[days]||days,times};
+  meds.push(med);save('meds',meds);
+  closeModal('med-modal');
+  document.getElementById('med-name').value='';document.getElementById('med-times').value='';document.getElementById('med-dose').value='';
+  renderHomeMeds();
+}
+
+function toggleMed(medId,time){
+  const key=medId+'_'+todayStr()+'_'+time;
+  medTaken[key]=!medTaken[key];
+  save('medTaken',medTaken);
+  renderHomeMeds();
+}
+
+function deleteMed(id){
+  meds=meds.filter(m=>m.id!==id);save('meds',meds);renderHomeMeds();
+}
+
+// ==============================
+// PINNED GOALS HOME
+// ==============================
+function renderPinnedGoals(){
+  const pinned=goals.filter(g=>g.pinned);
+  const label=document.getElementById('pinned-goals-label');
+  const card=document.getElementById('pinned-goals-home');
+  const list=document.getElementById('pinned-goals-list');
+  if(!pinned.length){label.style.display='none';card.style.display='none';return;}
+  label.style.display='block';card.style.display='block';
+  list.innerHTML=pinned.map(g=>{
+    const total=g.actions.length;
+    const done=g.actions.filter(a=>a.done).length;
+    const pct=total?Math.round(done/total*100):0;
+    return `<div class="pinned-goal-item">
+      <div class="pinned-goal-name">⭐ ${g.title}</div>
+      <div style="font-size:11px;color:var(--text-light);margin-top:2px;">${done}/${total} acciones · ${pct}%</div>
+      <div class="pinned-goal-bar"><div class="pinned-goal-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ==============================
+// TASKS
+// ==============================
+function addTask(){
+  const title=document.getElementById('task-title').value.trim();
+  if(!title) return;
+  const task={id:Date.now().toString(),title,date:document.getElementById('task-date').value,priority:document.getElementById('task-priority').value,desc:document.getElementById('task-desc').value,done:false,createdAt:new Date().toISOString()};
+  tasks.push(task);save('tasks',tasks);
+  closeModal('task-modal');
+  document.getElementById('task-title').value='';document.getElementById('task-desc').value='';
+  renderOrg();renderHome();
+}
+
+function toggleTask(id){
+  const t=tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;save('tasks',tasks);renderOrg();renderTodayTasks();}
+}
+
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);save('tasks',tasks);renderOrg();renderTodayTasks();
+}
+
+function renderOrg(){
+  renderCalendar('cal-body','cal-title',calDate);
+  const today=todayStr();
+  const todayT=tasks.filter(t=>t.date===today&&!t.done);
+  const upcoming=tasks.filter(t=>t.date&&t.date>today&&!t.done).sort((a,b)=>a.date.localeCompare(b.date));
+  const done=tasks.filter(t=>t.done);
+
+  const priColors={alta:'badge-peach',media:'badge-sand',baja:'badge-mint'};
+  function taskHtml(t){
+    return `<div class="check-item">
+      <div class="custom-check ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
+      <div style="flex:1">
+        <div class="check-label ${t.done?'done':''}">${t.title} <span class="badge ${priColors[t.priority]||'badge-sand'}">${t.priority}</span></div>
+        ${t.date?`<div style="font-size:11px;color:var(--text-light)">📅 ${t.date}</div>`:''}
+        ${t.desc?`<div style="font-size:11px;color:var(--text-light)">${t.desc}</div>`:''}
+      </div>
+      <button class="delete-btn" onclick="deleteTask('${t.id}')">×</button>
+    </div>`;
+  }
+
+  const tl=document.getElementById('org-today-list');
+  tl.innerHTML=todayT.length?todayT.map(taskHtml).join(''):'<div class="empty"><p>Sin tareas para hoy</p></div>';
+  const ul=document.getElementById('org-upcoming-list');
+  ul.innerHTML=upcoming.length?upcoming.map(taskHtml).join(''):'<div class="empty"><p>Sin próximas tareas</p></div>';
+  const dl=document.getElementById('org-done-list');
+  dl.innerHTML=done.length?done.map(taskHtml).join(''):'<div class="empty"><p>Nada completado aún</p></div>';
+}
+
+// ==============================
+// POMODORO
+// ==============================
+let timerInterval=null, timerSeconds=25*60, timerRunning=false, timerMode='Estudio 🧠';
+let sessionLog=[];
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+  document.getElementById('timer-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('timer-mode-label').textContent=timerMode;
+  const pct=1-(timerSeconds/(timerMode.includes('Estudio')?25*60:5*60));
+  const circle=document.getElementById('timer-circle');
+  const green=timerMode.includes('Estudio')?'var(--peach)':'var(--sage)';
+  circle.style.borderColor=green;
+}
+
+function startTimer(){
+  if(timerRunning) return;
+  timerRunning=true;
+  timerInterval=setInterval(()=>{
+    timerSeconds--;
+    updateTimerDisplay();
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);timerRunning=false;
+      sessionLog.push(timerMode.includes('Estudio')?'🍅':'🌿');
+      save('pomodoroSessions_'+todayStr(),sessionLog);
+      document.getElementById('pomodoro-sessions').textContent=sessionLog.join(' ')||'-';
+      timerSeconds=timerMode.includes('Estudio')?5*60:25*60;
+      timerMode=timerMode.includes('Estudio')?'Descanso 🌿':'Estudio 🧠';
+      updateTimerDisplay();
+    }
+  },1000);
+}
+function pauseTimer(){ clearInterval(timerInterval);timerRunning=false; }
+function resetTimer(){ clearInterval(timerInterval);timerRunning=false;timerSeconds=25*60;timerMode='Estudio 🧠';updateTimerDisplay(); }
+function setTimer(mins,mode){ clearInterval(timerInterval);timerRunning=false;timerSeconds=mins*60;timerMode=mode;updateTimerDisplay(); }
+function applyCustomTimer(){
+  const mins=parseInt(document.getElementById('custom-mins').value)||25;
+  const type=document.getElementById('custom-type').value;
+  setTimer(mins,type);closeModal('custom-timer-modal');
+}
+
+function renderStudy(){
+  updateTimerDisplay();
+  sessionLog=load('pomodoroSessions_'+todayStr(),[]);
+  document.getElementById('pomodoro-sessions').textContent=sessionLog.join(' ')||'-';
+  renderCalendar('study-cal-body','study-cal-title',studyCalDate);
+  renderStudyEventsList();
+}
+
+function addStudyEvent(){
+  const title=document.getElementById('study-title').value.trim();
+  if(!title) return;
+  const ev={id:Date.now().toString(),title,date:document.getElementById('study-date').value,type:document.getElementById('study-type').value,notes:document.getElementById('study-notes').value};
+  studyEvents.push(ev);save('studyEvents',studyEvents);
+  closeModal('study-modal');
+  document.getElementById('study-title').value='';document.getElementById('study-notes').value='';
+  renderStudyEventsList();renderCalendar('study-cal-body','study-cal-title',studyCalDate);
+}
+
+function deleteStudyEvent(id){ studyEvents=studyEvents.filter(e=>e.id!==id);save('studyEvents',studyEvents);renderStudyEventsList(); }
+
+function renderStudyEventsList(){
+  const el=document.getElementById('study-events-list');
+  const sorted=[...studyEvents].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!sorted.length){el.innerHTML='<div class="empty"><p>Sin evaluaciones</p></div>';return;}
+  el.innerHTML=sorted.map(e=>`
+    <div class="list-item">
+      <div style="text-align:center;background:var(--sage-pale);border-radius:8px;padding:6px 8px;min-width:44px;">
+        <div style="font-size:13px;font-weight:700;color:var(--sage)">${e.date?e.date.split('-')[2]:'-'}</div>
+        <div style="font-size:9px;color:var(--text-light)">${e.date?monthAbbr(e.date):''}</div>
+      </div>
+      <div class="list-item-content">
+        <div class="list-item-title">${e.title} <span class="badge badge-sage">${e.type}</span></div>
+        ${e.notes?`<div class="list-item-sub">${e.notes}</div>`:''}
+      </div>
+      <button class="delete-btn" onclick="deleteStudyEvent('${e.id}')">×</button>
+    </div>`).join('');
+}
+
+function monthAbbr(ds){
+  const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return m[parseInt(ds.split('-')[1])-1]||'';
+}
+
+// ==============================
+// RECIPES
+// ==============================
+function addRecipe(){
+  const name=document.getElementById('recipe-name').value.trim();
+  if(!name) return;
+  const r={id:Date.now().toString(),name,cat:document.getElementById('recipe-cat').value,time:document.getElementById('recipe-time').value,ingredients:document.getElementById('recipe-ingredients').value,steps:document.getElementById('recipe-steps').value,notes:document.getElementById('recipe-notes').value};
+  recipes.push(r);save('recipes',recipes);
+  closeModal('recipe-modal');
+  ['recipe-name','recipe-time','recipe-ingredients','recipe-steps','recipe-notes'].forEach(id=>document.getElementById(id).value='');
+  renderRecipes();
+}
+
+function deleteRecipe(id){ recipes=recipes.filter(r=>r.id!==id);save('recipes',recipes);renderRecipes(); }
+
+function renderRecipes(){
+  const search=document.getElementById('recipe-search')?.value.toLowerCase()||'';
+  const el=document.getElementById('recipes-list');
+  const filtered=recipes.filter(r=>r.name.toLowerCase().includes(search)||r.cat.toLowerCase().includes(search));
+  if(!filtered.length){el.innerHTML='<div class="empty" style="padding:32px"><div class="empty-icon">🍳</div><p>No hay recetas aún.<br>¡Agrega tu primera receta!</p></div>';return;}
+  const cats=['Desayuno','Almuerzo','Cena','Postre','Snack','Bebida'];
+  let html='';
+  cats.forEach(cat=>{
+    const inCat=filtered.filter(r=>r.cat===cat);
+    if(!inCat.length) return;
+    html+=`<div class="section-label">${cat}</div>`;
+    inCat.forEach(r=>{
+      html+=`<div class="recipe-card">
+        <div class="recipe-header" onclick="toggleRecipe('${r.id}')">
+          <div>
+            <div class="recipe-title">${r.name}</div>
+            <div style="font-size:11px;color:var(--text-light);margin-top:2px;">${r.time?r.time+' min · ':''}<span class="badge badge-sand">${r.cat}</span></div>
+          </div>
+          <span style="color:var(--text-light);font-size:18px;" id="recipe-arrow-${r.id}">›</span>
         </div>
+        <div class="recipe-body" id="recipe-body-${r.id}">
+          ${r.ingredients?`<div style="margin-bottom:10px;"><div style="font-size:12px;font-weight:700;color:var(--text-light);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Ingredientes</div><div style="font-size:13px;white-space:pre-line;color:var(--text-mid);">${r.ingredients}</div></div>`:''}
+          ${r.steps?`<div style="margin-bottom:10px;"><div style="font-size:12px;font-weight:700;color:var(--text-light);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Preparación</div><div style="font-size:13px;white-space:pre-line;color:var(--text-mid);">${r.steps}</div></div>`:''}
+          ${r.notes?`<div style="background:var(--peach-pale);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text-mid);">💡 ${r.notes}</div>`:''}
+          <button class="btn btn-danger btn-sm" style="margin-top:10px;" onclick="deleteRecipe('${r.id}')">Eliminar receta</button>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+function toggleRecipe(id){
+  const body=document.getElementById('recipe-body-'+id);
+  const arrow=document.getElementById('recipe-arrow-'+id);
+  if(body.classList.contains('open')){body.classList.remove('open');arrow.textContent='›';}
+  else{body.classList.add('open');arrow.textContent='∨';}
+}
+
+// ==============================
+// DATE PLANS
+// ==============================
+let datesFilter='all';
+function filterDates(f,btn){
+  datesFilter=f;
+  document.querySelectorAll('.active-filter').forEach(b=>b.classList.remove('active-filter'));
+  btn.classList.add('active-filter');
+  renderDates();
+}
+
+function addDate(){
+  const title=document.getElementById('date-title').value.trim();
+  if(!title) return;
+  const d={id:Date.now().toString(),title,desc:document.getElementById('date-desc').value,date:document.getElementById('date-date').value,cat:document.getElementById('date-cat').value,place:document.getElementById('date-place').value,done:false};
+  datePlans.push(d);save('dates',datePlans);
+  closeModal('date-modal');
+  ['date-title','date-desc','date-date','date-place'].forEach(id=>document.getElementById(id).value='');
+  renderDates();
+}
+
+function toggleDate(id){
+  const d=datePlans.find(d=>d.id===id);
+  if(d){d.done=!d.done;save('dates',datePlans);renderDates();}
+}
+function deleteDate(id){ datePlans=datePlans.filter(d=>d.id!==id);save('dates',datePlans);renderDates(); }
+
+const dateCatEmojis={Romántica:'💖',Aventura:'🏔️',Cultura:'🎭',Naturaleza:'🌿',Comida:'🍽️',Viaje:'✈️',Caseros:'🏠'};
+
+function renderDates(){
+  const el=document.getElementById('dates-list');
+  let filtered=datePlans;
+  if(datesFilter==='pending') filtered=datePlans.filter(d=>!d.done);
+  if(datesFilter==='done') filtered=datePlans.filter(d=>d.done);
+  if(!filtered.length){el.innerHTML='<div class="empty" style="padding:32px"><div class="empty-icon">💌</div><p>Agrega ideas de citas especiales</p></div>';return;}
+  el.innerHTML=filtered.map(d=>`
+    <div class="date-card" style="${d.done?'opacity:0.6':''}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div style="flex:1">
+          <div class="date-title">${dateCatEmojis[d.cat]||'💌'} ${d.title} ${d.done?'<span class="badge badge-sage">Realizada ✓</span>':''}</div>
+          <div class="date-meta">
+            <span class="badge badge-peach">${d.cat}</span>
+            ${d.date?`<span class="badge badge-sand">📅 ${d.date}</span>`:''}
+            ${d.place?`<span class="badge badge-mint">📍 ${d.place}</span>`:''}
+          </div>
+          ${d.desc?`<div class="date-desc">${d.desc}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center;">
+          <div class="custom-check ${d.done?'checked':''}" onclick="toggleDate('${d.id}')" title="Marcar como realizada"></div>
+          <button class="delete-btn" onclick="deleteDate('${d.id}')">×</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ==============================
+// TRIPS
+// ==============================
+let currentTripId=null;
+let tripMap=null;
+
+function addTrip(){
+  const dest=document.getElementById('trip-dest').value.trim();
+  if(!dest) return;
+  const t={id:Date.now().toString(),dest,start:document.getElementById('trip-start').value,end:document.getElementById('trip-end').value,desc:document.getElementById('trip-desc').value,costs:{alojamiento:0,vuelos:0,transporte:0,comida:0,actividades:0,otros:0},days:[],notes:''};
+  trips.push(t);save('trips',trips);
+  closeModal('trip-modal');
+  ['trip-dest','trip-start','trip-end','trip-desc'].forEach(id=>document.getElementById(id).value='');
+  renderTrips();
+}
+
+function deleteTrip(id){ trips=trips.filter(t=>t.id!==id);save('trips',trips);renderTrips(); }
+
+function renderTrips(){
+  const el=document.getElementById('trips-cards');
+  if(!trips.length){el.innerHTML='<div class="empty" style="padding:32px"><div class="empty-icon">✈️</div><p>¡Planifica tu próxima aventura!</p></div>';return;}
+  el.innerHTML=trips.map(t=>`
+    <div class="card" style="cursor:pointer;" onclick="openTrip('${t.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--text-dark);">✈️ ${t.dest}</div>
+          ${t.start?`<div style="font-size:12px;color:var(--text-light);margin-top:4px;">📅 ${t.start}${t.end?' → '+t.end:''}</div>`:''}
+          ${t.desc?`<div style="font-size:13px;color:var(--text-mid);margin-top:4px);">${t.desc}</div>`:''}
+          <div style="font-size:12px;color:var(--peach);margin-top:8px;font-weight:600;">Total estimado: $${formatNum(Object.values(t.costs).reduce((a,b)=>a+Number(b),0))}</div>
+        </div>
+        <span style="font-size:24px;color:var(--border)">›</span>
+      </div>
+    </div>`).join('');
+}
+
+function formatNum(n){ return Number(n).toLocaleString('es-CL'); }
+
+function openTrip(id){
+  currentTripId=id;
+  document.getElementById('trips-list-view').style.display='none';
+  document.getElementById('trip-detail-view').style.display='block';
+  renderTripDetail();
+}
+function showTripsMain(){
+  document.getElementById('trips-list-view').style.display='block';
+  document.getElementById('trip-detail-view').style.display='none';
+  currentTripId=null;
+  if(tripMap){tripMap.remove();tripMap=null;}
+}
+
+function renderTripDetail(){
+  const t=trips.find(x=>x.id===currentTripId);
+  if(!t) return;
+  const el=document.getElementById('trip-detail-content');
+  const costEmojis={alojamiento:'🏠',vuelos:'✈️',transporte:'🚗',comida:'🍽️',actividades:'🎭',otros:'📦'};
+  const total=Object.values(t.costs).reduce((a,b)=>a+Number(b),0);
+
+  let daysHtml='';
+  (t.days||[]).forEach((day,di)=>{
+    daysHtml+=`<div class="day-block">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h4>Día ${di+1}${day.label?' - '+day.label:''}</h4>
+        <button class="delete-btn" onclick="removeTripDay(${di})">×</button>
+      </div>
+      ${(day.activities||[]).map((a,ai)=>`
+        <div class="activity-row">
+          <span class="act-time">${a.time||''}</span>
+          <span style="flex:1;color:var(--text-dark)">${a.text}</span>
+          <button class="delete-btn" style="font-size:14px;" onclick="removeTripActivity(${di},${ai})">×</button>
+        </div>`).join('')}
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input type="time" id="act-time-${di}" style="width:90px;font-size:12px;padding:5px 8px;">
+        <input type="text" id="act-text-${di}" placeholder="Actividad..." style="flex:1;font-size:12px;padding:5px 8px;">
+        <button class="btn btn-sm btn-sage" onclick="addTripActivity(${di})">+</button>
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML=`
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <h2 style="font-size:22px;color:var(--text-dark);">${t.dest}</h2>
+        <button class="delete-btn" style="font-size:20px;" onclick="deleteTrip('${t.id}');showTripsMain()">×</button>
+      </div>
+      ${t.start?`<p style="font-size:13px;color:var(--text-light);">📅 ${t.start}${t.end?' → '+t.end:''}</p>`:''}
     </div>
 
-    <script>
-        // MANTENEMOS LÓGICA DE LA V12 COMPLETA
-        let db = JSON.parse(localStorage.getItem('javi_super_v12')) || {
-            meds: [], tasks: [], exams: [], recipes: [], cites: [], fin: [], cats: ["Medicina", "Comida", "Varios"], trips: [], goals: []
-        };
-        const startRel = new Date('2020-10-02T00:00:00');
-        let finChart;
+    <div class="card">
+      <div class="card-title"><span class="dot sage"></span>Mapa</div>
+      <div id="map"></div>
+    </div>
 
-        function save() { localStorage.setItem('javi_super_v12', JSON.stringify(db)); render(); }
-        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); window.scrollTo(0,0); render(); }
-        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-        function closeModal() { document.querySelectorAll('.fixed').forEach(m => m.style.display = 'none'); }
+    <div class="section-label">💰 Presupuesto estimado</div>
+    <div class="card">
+      ${Object.keys(t.costs).map(cat=>`
+        <div class="cost-row">
+          <div class="cost-label">${costEmojis[cat]||'•'} ${cat.charAt(0).toUpperCase()+cat.slice(1)}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-light)">$</span>
+            <input type="number" value="${t.costs[cat]}" style="width:100px;text-align:right;padding:4px 8px;font-size:13px;" onchange="updateCost('${cat}',this.value)">
+          </div>
+        </div>`).join('')}
+      <div class="cost-row" style="margin-top:8px;padding-top:8px;border-top:2px solid var(--border);">
+        <div class="cost-label" style="font-weight:700;color:var(--text-dark);">Total estimado</div>
+        <div class="cost-total">$${formatNum(total)}</div>
+      </div>
+    </div>
 
-        // VIAJES
-        function addBudgetRow() {
-            const cont = document.getElementById('trip-budget-input-list');
-            const div = document.createElement('div');
-            div.className = "flex gap-2";
-            div.innerHTML = `<input type="text" placeholder="Cat." class="trip-cat-input w-1/2 p-2 text-xs rounded-lg border">
-                             <input type="number" placeholder="$" class="trip-val-input w-1/2 p-2 text-xs rounded-lg border">`;
-            cont.appendChild(div);
+    <div class="section-label">🗓️ Itinerario</div>
+    <div style="padding:0 16px;">
+      ${daysHtml}
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text" id="new-day-label" placeholder="Ej: Llegada y ciudad" style="flex:1;font-size:13px;">
+        <button class="btn btn-sm btn-primary" onclick="addTripDay()">+ Día</button>
+      </div>
+    </div>
+
+    <div class="section-label">📝 Notas del viaje</div>
+    <div class="card">
+      <textarea id="trip-notes-ta" placeholder="Documentos necesarios, tips, etc..." style="min-height:100px;">${t.notes||''}</textarea>
+      <button class="btn btn-sage btn-sm" style="margin-top:8px;" onclick="saveTripNotes()">Guardar notas</button>
+    </div>`;
+
+  setTimeout(initTripMap, 100);
+}
+
+function initTripMap(){
+  if(tripMap){tripMap.remove();tripMap=null;}
+  const t=trips.find(x=>x.id===currentTripId);
+  if(!t) return;
+  try {
+    tripMap=L.map('map').setView([0,0],2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(tripMap);
+    fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(t.dest)}&format=json&limit=1`)
+      .then(r=>r.json()).then(data=>{
+        if(data&&data[0]){
+          const lat=parseFloat(data[0].lat),lng=parseFloat(data[0].lon);
+          tripMap.setView([lat,lng],8);
+          L.marker([lat,lng]).addTo(tripMap).bindPopup(t.dest).openPopup();
         }
-        function addTrip() {
-            const de = document.getElementById('trip-dest').value, it = document.getElementById('trip-it').value;
-            const cats = Array.from(document.querySelectorAll('.trip-cat-input')).map(i => i.value);
-            const vals = Array.from(document.querySelectorAll('.trip-val-input')).map(i => parseFloat(i.value) || 0);
-            const budget = cats.map((c, i) => ({cat: c, val: vals[i]}));
-            if(de) { db.trips.push({dest:de, budget, it, id: Date.now()}); save(); }
-        }
+      }).catch(()=>{});
+  } catch(e){}
+}
 
-        // TIMER
-        let tInt; let tSec = 1500; let isRun = false;
-        function setTimer(m) { if(!m) return; clearInterval(tInt); tSec = m * 60; isRun = false; renderTime(); document.getElementById('timer-btn').innerText="INICIAR"; }
-        function toggleTimer() { 
-            if(isRun){ clearInterval(tInt); document.getElementById('timer-btn').innerText="INICIAR"; } 
-            else { tInt = setInterval(()=>{tSec--; renderTime(); if(tSec<=0){ clearInterval(tInt); alert("¡Pausa!"); } },1000); document.getElementById('timer-btn').innerText="PAUSA"; } 
-            isRun=!isRun; 
-        }
-        function renderTime() { let m=Math.floor(tSec/60), s=tSec%60; document.getElementById('timer-clock').innerText=`${m}:${s < 10 ? '0' : ''}${s}`; }
-        function resetTimer() { clearInterval(tInt); tSec = 1500; isRun = false; renderTime(); document.getElementById('timer-btn').innerText="INICIAR"; }
+function updateCost(cat,val){
+  const t=trips.find(x=>x.id===currentTripId);
+  if(!t) return;
+  t.costs[cat]=parseFloat(val)||0;
+  save('trips',trips);
+  const totalEl=document.querySelector('.cost-total');
+  if(totalEl) totalEl.textContent='$'+formatNum(Object.values(t.costs).reduce((a,b)=>a+Number(b),0));
+}
 
-        // GENERALES
-        function addTask() { const n = document.getElementById('task-name').value, d = document.getElementById('task-date').value; if(n && d) { db.tasks.push({name:n, date:d, id:Date.now()}); save(); } }
-        function addExam() { const n = document.getElementById('ex-name').value, d = document.getElementById('ex-date').value; if(n && d) { db.exams.push({name:n, date:d, id:Date.now()}); save(); } }
-        function saveMed() { const n = document.getElementById('med-name').value, t = document.getElementById('med-time').value; if(n && t){ db.meds.push({name:n, time:t, taken:false, id:Date.now()}); save(); closeModal(); } }
-        function addRecipe() { const n = document.getElementById('rec-name').value, ing = document.getElementById('rec-ing').value, ins = document.getElementById('rec-inst').value, t = document.getElementById('rec-time').value; if(n){ db.recipes.push({name:n, ing, ins, time:t, id:Date.now()}); save(); } }
-        function addCite() { const t = document.getElementById('cite-title').value, d = document.getElementById('cite-date').value, p = document.getElementById('cite-place').value; if(t && d){ db.cites.push({title:t, date:d, place:p, id:Date.now()}); save(); } }
-        function addGoal() { const n = document.getElementById('goal-name').value, ac = document.getElementById('goal-actions').value; if(n){ db.goals.push({name:n, actions:ac, pinned:false, id:Date.now()}); save(); } }
+function addTripDay(){
+  const t=trips.find(x=>x.id===currentTripId);if(!t)return;
+  const label=document.getElementById('new-day-label').value.trim();
+  if(!t.days) t.days=[];
+  t.days.push({label,activities:[]});
+  save('trips',trips);renderTripDetail();
+}
+function removeTripDay(di){
+  const t=trips.find(x=>x.id===currentTripId);if(!t)return;
+  t.days.splice(di,1);save('trips',trips);renderTripDetail();
+}
+function addTripActivity(di){
+  const t=trips.find(x=>x.id===currentTripId);if(!t)return;
+  const time=document.getElementById('act-time-'+di).value;
+  const text=document.getElementById('act-text-'+di).value.trim();
+  if(!text) return;
+  t.days[di].activities.push({time,text});
+  save('trips',trips);renderTripDetail();
+}
+function removeTripActivity(di,ai){
+  const t=trips.find(x=>x.id===currentTripId);if(!t)return;
+  t.days[di].activities.splice(ai,1);save('trips',trips);renderTripDetail();
+}
+function saveTripNotes(){
+  const t=trips.find(x=>x.id===currentTripId);if(!t)return;
+  t.notes=document.getElementById('trip-notes-ta').value;
+  save('trips',trips);
+}
 
-        // FINANZAS
-        function toggleFinCat() { document.getElementById('fin-cat-wrapper').style.display = document.getElementById('fin-type').value === 'out' ? 'block' : 'none'; }
-        function addFinCat() { const n = document.getElementById('fin-new-cat').value; if(n){ db.cats.push(n); save(); } }
-        function addFinEntry() {
-            const type = document.getElementById('fin-type').value, desc = document.getElementById('fin-desc').value, val = parseFloat(document.getElementById('fin-val').value), cat = document.getElementById('fin-cat').value;
-            if(desc && val) { db.fin.push({type, desc, val, cat, id:Date.now()}); save(); }
-        }
-        function deleteIt(cat, id) { if(confirm("¿Borrar?")) { db[cat] = db[cat].filter(x => x.id !== id); save(); } }
-        function toggleMed(id) { const m = db.meds.find(x=>x.id===id); m.taken = !m.taken; save(); }
+// ==============================
+// GOALS
+// ==============================
+function addGoal(){
+  const title=document.getElementById('goal-title').value.trim();
+  if(!title) return;
+  const actionsRaw=document.getElementById('goal-actions').value;
+  const actions=actionsRaw.split('\n').map(a=>a.trim()).filter(Boolean).map(a=>({text:a,done:false}));
+  const g={id:Date.now().toString(),title,desc:document.getElementById('goal-desc').value,actions,pinned:document.getElementById('goal-pin').checked,createdAt:new Date().toISOString()};
+  goals.push(g);save('goals',goals);
+  closeModal('goal-modal');
+  ['goal-title','goal-desc','goal-actions'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('goal-pin').checked=false;
+  renderGoals();renderPinnedGoals();
+}
 
-        // RENDER
-        function render() {
-            const now = new Date();
-            const events = [...db.tasks, ...db.exams, ...db.cites].map(e => e.date);
-            const diff = new Date() - startRel;
-            document.getElementById('time-counter').innerText = `${Math.floor(diff/86400000)} DÍAS Y ${Math.floor((diff/3600000)%24)} HORAS JUNTOS`;
+function toggleGoalAction(gid,ai){
+  const g=goals.find(g=>g.id===gid);if(!g)return;
+  g.actions[ai].done=!g.actions[ai].done;
+  save('goals',goals);renderGoals();renderPinnedGoals();
+}
+function toggleGoalPin(gid){
+  const g=goals.find(g=>g.id===gid);if(!g)return;
+  g.pinned=!g.pinned;save('goals',goals);renderGoals();renderPinnedGoals();
+}
+function deleteGoal(id){ goals=goals.filter(g=>g.id!==id);save('goals',goals);renderGoals();renderPinnedGoals(); }
 
-            const cal = document.getElementById('home-calendar');
-            document.getElementById('cal-month-title').innerText = now.toLocaleString('es-ES', {month:'long'}).toUpperCase() + ' ' + now.getFullYear();
-            const first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
-            const last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
-            cal.innerHTML = '';
-            for(let i=0; i<first; i++) cal.innerHTML += '<div></div>';
-            for(let d=1; d<=last; d++){
-                const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-                cal.innerHTML += `<div class="calendar-day ${events.includes(ds)?'event-box':''} ${d===now.getDate()?'today-box':''}">${d}</div>`;
-            }
+function renderGoals(){
+  const el=document.getElementById('goals-list');
+  if(!goals.length){el.innerHTML='<div class="empty" style="padding:40px"><div class="empty-icon">🌟</div><p>¡Escribe tu primera meta!</p></div>';return;}
+  el.innerHTML=goals.map(g=>{
+    const total=g.actions.length,done=g.actions.filter(a=>a.done).length;
+    const pct=total?Math.round(done/total*100):0;
+    const actionsHtml=g.actions.map((a,i)=>`
+      <div class="check-item">
+        <div class="custom-check ${a.done?'checked':''}" onclick="toggleGoalAction('${g.id}',${i})"></div>
+        <span class="check-label ${a.done?'done':''}">${a.text}</span>
+      </div>`).join('');
+    return `<div class="goal-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
+        <div style="flex:1">
+          <div class="goal-title">${g.title}${g.pinned?'<span class="pin-badge">📌 inicio</span>':''}</div>
+          ${g.desc?`<div class="goal-desc">${g.desc}</div>`:''}
+        </div>
+        <button class="delete-btn" onclick="deleteGoal('${g.id}')">×</button>
+      </div>
+      <div class="goal-progress"><div class="goal-progress-bar" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--text-light);margin-bottom:10px;">${done}/${total} acciones completadas · ${pct}%</div>
+      ${actionsHtml}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-outline" onclick="toggleGoalPin('${g.id}')">${g.pinned?'📌 Desanclar':'📌 Anclar al inicio'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
 
-            const weekCal = document.getElementById('week-calendar');
-            if(weekCal) {
-                weekCal.innerHTML = '';
-                const examsD = db.exams.map(e=>e.date);
-                for(let i=0; i<7; i++){
-                    const dw = new Date(); dw.setDate(now.getDate()+i);
-                    const ds = dw.toISOString().split('T')[0];
-                    weekCal.innerHTML += `<div class="week-day ${examsD.includes(ds)?'has-exam':''} ${i===0?'is-today':''}">${dw.toLocaleString('es-ES',{weekday:'short'}).toUpperCase()}<br>${dw.getDate()}</div>`;
-                }
-            }
+// ==============================
+// FINANCE
+// ==============================
+let finChart=null;
+const CAT_COLORS=['#F2B896','#8BAF7C','#A8D5C2','#E8C07A','#C4A0D0','#A0C4D0','#D0A0A0','#9B7B6A'];
 
-            document.getElementById('med-list-home').innerHTML = db.meds.map(m => `<div class="flex justify-between items-center bg-white p-3 rounded-2xl shadow-sm text-[11px]"><span class="${m.taken?'line-through opacity-40':'font-bold'}">🕒 ${m.time} - ${m.name}</span><button onclick="toggleMed(${m.id})" class="text-emerald-600 font-bold">${m.taken?'✓':'Tomar'}</button></div>`).join('');
-            document.getElementById('org-list').innerHTML = db.tasks.map(t => `<div class="card p-3 flex justify-between text-xs"><span><b>${t.name}</b> (${t.date})</span><button onclick="deleteIt('tasks',${t.id})" class="text-red-200">✕</button></div>`).join('');
-            document.getElementById('exam-list').innerHTML = db.exams.map(e => `<div class="p-2 border-b text-[10px] flex justify-between"><span>${e.name} - ${e.date}</span><button onclick="deleteIt('exams',${e.id})" class="text-red-200">✕</button></div>`).join('');
-            
-            const finIn = db.fin.filter(f=>f.type==='in').reduce((s,x)=>s+x.val,0);
-            const finOut = db.fin.filter(f=>f.type==='out').reduce((s,x)=>s+x.val,0);
-            document.getElementById('fin-in').innerText = `$${finIn.toLocaleString()}`;
-            document.getElementById('fin-out').innerText = `$${finOut.toLocaleString()}`;
-            document.getElementById('fin-cat').innerHTML = db.cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+function addTransaction(){
+  const amount=parseFloat(document.getElementById('tx-amount').value);
+  if(!amount) return;
+  const type=document.getElementById('tx-type').value;
+  const tx={id:Date.now().toString(),type,amount,date:document.getElementById('tx-date').value||todayStr(),desc:document.getElementById('tx-desc').value,cat:document.getElementById('tx-cat').value,month:new Date().toISOString().slice(0,7)};
+  transactions.push(tx);save('transactions',transactions);
+  document.getElementById('tx-amount').value='';document.getElementById('tx-desc').value='';
+  renderFinance();
+}
 
-            if(document.getElementById('finChart')){
-                if(finChart) finChart.destroy();
-                const outMoves = db.fin.filter(f=>f.type==='out');
-                const uCats = [...new Set(outMoves.map(f=>f.cat))];
-                finChart = new Chart(document.getElementById('finChart'), {
-                    type: 'doughnut',
-                    data: { labels: uCats, datasets: [{ data: uCats.map(c=>outMoves.filter(x=>x.cat===c).reduce((s,x)=>s+x.val,0)), backgroundColor: ['#7d9d85', '#a3bba3', '#ced8ce', '#334155'] }] },
-                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
-                });
-            }
+function deleteTx(id){ transactions=transactions.filter(t=>t.id!==id);save('transactions',transactions);renderFinance(); }
 
-            document.getElementById('trip-list').innerHTML = db.trips.map(t => `<div class="card p-4 bg-slate-900 text-white space-y-2 text-[10px]"><b>📍 ${t.dest}</b><br>Total: $${t.budget.reduce((s,b)=>s+b.val,0).toLocaleString()} <button onclick="deleteIt('trips',${t.id})">✕</button></div>`).join('');
-            document.getElementById('recipe-grid').innerHTML = db.recipes.map(r => `<div class="card p-3 text-[10px] bg-white border-b-2 border-green-100"><b>${r.name}</b><br>${r.time} <button onclick="deleteIt('recipes',${r.id})">✕</button></div>`).join('');
-            document.getElementById('cite-list').innerHTML = db.cites.map(c => `<div class="card p-3 flex justify-between text-xs"><span>✨ ${c.title} (${c.date})</span> <button onclick="deleteIt('cites',${c.id})">✕</button></div>`).join('');
-            document.getElementById('goals-list').innerHTML = db.goals.map(g => `<div class="card p-3 flex justify-between text-xs"><span>🎯 ${g.name}</span> <div class="flex gap-2"><button onclick="db.goals.forEach(x=>x.pinned=x.id===${g.id});save()">${g.pinned?'📌':'📍'}</button><button onclick="deleteIt('goals',${g.id})">✕</button></div></div>`).join('');
-            
-            const pinned = db.goals.find(g=>g.pinned);
-            if(pinned){ document.getElementById('pinned-goal-home').classList.remove('hidden'); document.getElementById('pinned-goal-text').innerText = pinned.name; } else { document.getElementById('pinned-goal-home').classList.add('hidden'); }
-        }
+function resetMonth(){
+  if(!confirm('¿Resetear todas las transacciones del mes?')) return;
+  const curMonth=new Date().toISOString().slice(0,7);
+  transactions=transactions.filter(t=>t.month!==curMonth);
+  save('transactions',transactions);renderFinance();
+}
 
-        window.onload = render;
-    </script>
+function renderFinance(){
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const now=new Date();
+  document.getElementById('finance-month-label').textContent=months[now.getMonth()]+' '+now.getFullYear();
+  const curMonth=now.toISOString().slice(0,7);
+  const monthTx=transactions.filter(t=>t.month===curMonth);
+  const income=monthTx.filter(t=>t.type==='ingreso').reduce((a,t)=>a+t.amount,0);
+  const expense=monthTx.filter(t=>t.type==='gasto').reduce((a,t)=>a+t.amount,0);
+  const balance=income-expense;
+  document.getElementById('fin-income').textContent='$'+formatNum(income);
+  document.getElementById('fin-expense').textContent='$'+formatNum(expense);
+  document.getElementById('fin-balance').textContent=(balance>=0?'+':'')+' $'+formatNum(Math.abs(balance));
+  document.getElementById('fin-balance').style.color=balance>=0?'var(--sage)':'#E8756A';
+
+  // chart
+  const catGroups={};
+  monthTx.filter(t=>t.type==='gasto').forEach(t=>{
+    catGroups[t.cat]=(catGroups[t.cat]||0)+t.amount;
+  });
+  const cats=Object.keys(catGroups);const vals=cats.map(c=>catGroups[c]);
+  const ctx=document.getElementById('finance-chart').getContext('2d');
+  if(finChart) finChart.destroy();
+  if(cats.length){
+    finChart=new Chart(ctx,{type:'doughnut',data:{labels:cats,datasets:[{data:vals,backgroundColor:CAT_COLORS.slice(0,cats.length),borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{font:{family:'Nunito',size:11},color:'#6B4E3D',padding:12}}},cutout:'60%'}});
+  } else {
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  }
+
+  // list
+  const listEl=document.getElementById('tx-list');
+  if(!monthTx.length){listEl.innerHTML='<div class="empty"><p>Sin movimientos este mes</p></div>';return;}
+  const sorted=[...monthTx].sort((a,b)=>b.date.localeCompare(a.date));
+  listEl.innerHTML=sorted.map((t,i)=>`
+    <div class="tx-row">
+      <div class="tx-cat-dot" style="background:${CAT_COLORS[i%CAT_COLORS.length]}"></div>
+      <div class="tx-info">
+        <div style="font-size:13px;font-weight:600;color:var(--text-dark);">${t.desc||t.cat}</div>
+        <div style="font-size:11px;color:var(--text-light);">${t.cat} · ${t.date}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-amount ${t.type==='ingreso'?'positive':'negative'}">${t.type==='ingreso'?'+':'-'}$${formatNum(t.amount)}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteTx('${t.id}')">×</button>
+    </div>`).join('');
+}
+
+// ==============================
+// FAB HELPER
+// ==============================
+function openFab(){
+  const active=document.querySelector('.page.active');
+  if(!active) return;
+  const page=active.id;
+  const map={org:'task-modal',study:'study-modal',recipes:'recipe-modal',dates:'date-modal',trips:'trip-modal',goals:'goal-modal'};
+  if(map[page]) openModal(map[page]);
+}
+
+// ==============================
+// INIT
+// ==============================
+document.addEventListener('DOMContentLoaded',()=>{
+  // Set default dates
+  const today=todayStr();
+  ['task-date','study-date','tx-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+  renderHome();
+  renderCalendar('cal-body','cal-title',calDate);
+});
+</script>
 </body>
 </html>
